@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Memoriam</title>
+<meta name="claude:search" content="A dark memorial visualization in which every civilian victim of armed conflict recorded in a dataset is shown as a softly glowing white point, gathered into one loose cloud per conflict, like a data galaxy. Visitors orbit and zoom through the clouds, hover a point to read the date, place and source of the recorded event, and load UCDP or ACLED data files locally. Near-black background, white type and outline buttons, rendered with WebGPU.">
+<link rel="preload" href="fonts/Satoshi-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Plan: fast schwarzer Grund, nur Weißtöne, Satoshi (Fontshare, Indian Type Foundry) */
+@font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Light.woff2') format('woff2');font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+:root{color-scheme:dark;--bg:#050505;--w:#fff;--w2:rgba(255,255,255,.74);--w3:rgba(255,255,255,.5);--w4:rgba(255,255,255,.24);--w5:rgba(255,255,255,.1);--f:'Satoshi',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--w);font:400 15px/1.55 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:var(--w)}
+:focus-visible{outline:1px solid var(--w);outline-offset:3px}
+.btn{height:40px;padding:0 20px;border:1px solid var(--w4);border-radius:999px;background:none;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--w)}.btn.pri{border-color:var(--w)}.btn.pri:hover{background:rgba(255,255,255,.08)}
+.btn:disabled{opacity:.4;cursor:default}
+.muted{color:var(--w3)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#gl.drag{cursor:grabbing}#gl.hit{cursor:pointer}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 60% at 50% 50%,transparent 12%,rgba(5,5,5,.45) 38%,rgba(5,5,5,.82) 62%,rgba(5,5,5,.97) 82%,#050505 100%)}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;text-align:center;font-size:12px;line-height:1.4;color:var(--w3);white-space:nowrap;opacity:0;transition:opacity .4s}
+.lab b{display:block;font-weight:500;color:var(--w2)}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 40px;pointer-events:none}
+header>*{pointer-events:auto}
+.mark{display:flex;align-items:baseline;gap:16px}
+.mark b{font-weight:500;font-size:17px;letter-spacing:.01em}
+.mark span{font-size:13px;color:var(--w3)}
+nav{display:flex;gap:8px;align-items:center}
+nav .link{background:none;border:0;height:40px;padding:0 14px;color:var(--w2);cursor:pointer;font-size:14px}
+nav .link:hover{color:var(--w)}
+</style>
+<canvas id="gl" aria-label="Dreidimensionale Wolken aus Lichtpunkten, je ein Punkt pro Opfer"></canvas>
+<div class="vig"></div>
+<div id="labels" aria-hidden="true"></div>
+<header>
+  <div class="mark"><b>In Memoriam</b><span>Zivile Opfer bewaffneter Konflikte</span></div>
+  <nav>
+    <button class="link" data-open="about">Projekt</button>
+    <button class="link" data-open="data">Quellen</button>
+    <button class="btn pri" data-open="data">Datensatz laden</button>
+  </nav>
+</header>
+
+<style>
+.foot{position:fixed;left:40px;right:40px;bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px;pointer-events:none}
+.count{font-weight:300;font-size:64px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.what{margin-top:10px;font-size:15px;color:var(--w2)}
+.src{margin-top:4px;font-size:13px;color:var(--w3)}
+.tag{display:inline-block;margin-top:14px;padding:4px 12px;border:1px solid var(--w4);border-radius:999px;font-size:12px;color:var(--w2)}
+.side{text-align:right;font-size:13px;color:var(--w3);line-height:1.8}
+.side b{font-weight:500;color:var(--w2)}
+.tag[hidden]{display:none}
+.bar{position:fixed;left:0;top:0;height:1px;background:var(--w);width:0;transition:width .2s;opacity:.9}
+</style>
+<div class="bar" id="bar"></div>
+<section class="foot">
+  <div>
+    <div class="count" id="count">0</div>
+    <div class="what" id="what">Renderer wird gestartet …</div>
+    <div class="src" id="src"></div>
+    <div class="tag" id="tag" hidden>Testmodus · Platzhalter, keine realen Daten</div>
+  </div>
+  <div class="side">
+    <div><b>1 Punkt = 1 Mensch</b></div>
+    <div>Ziehen zum Drehen · Scrollen zum Zoomen · Klick hält Auswahl</div>
+    <div id="status">–</div>
+  </div>
+</section>
+
+<style>
+.card{position:fixed;left:0;top:0;width:300px;padding:18px 20px;background:rgba(5,5,5,.86);border:1px solid var(--w4);border-radius:14px;pointer-events:none;opacity:0;transition:opacity .15s;backdrop-filter:blur(8px)}
+.card.on{opacity:1}.card.pin{pointer-events:auto;border-color:var(--w)}
+.card h3{margin:0 0 2px;font-weight:500;font-size:17px;line-height:1.3}
+.card .pl{color:var(--w2);font-size:14px}
+.card dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
+.card dt{color:var(--w3)}.card dd{margin:0;color:var(--w2);overflow-wrap:anywhere}
+.card .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:none;color:var(--w3);cursor:pointer;font-size:18px;display:none}
+.card.pin .x{display:block}
+</style>
+<div class="card" id="card" role="status" aria-live="polite">
+  <button class="x" id="cardx" aria-label="Auswahl schließen">×</button>
+  <h3 id="c-h"></h3>
+  <div class="pl" id="c-p"></div>
+  <dl id="c-d"></dl>
+</div>
+
+<style>
+.panel{position:fixed;top:0;right:0;bottom:0;width:440px;padding:32px 40px 40px;background:#050505;border-left:1px solid var(--w5);overflow-y:auto;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.7,.2,1);z-index:5}
+.panel.open{transform:none}
+.panel h2{margin:44px 0 12px;font-weight:400;font-size:32px;line-height:1.1;letter-spacing:-.01em}
+.panel h4{margin:32px 0 10px;font-weight:500;font-size:14px}
+.panel p{margin:0 0 12px;color:var(--w2)}
+.panel .close{position:absolute;top:24px;right:28px;width:44px;height:44px;border:0;background:none;color:var(--w2);font-size:22px;cursor:pointer}
+.drop{display:block;margin-top:8px;padding:28px 20px;border:1px dashed var(--w4);border-radius:14px;text-align:center;cursor:pointer;color:var(--w2);transition:border-color .2s}
+.drop:hover,.drop.over{border-color:var(--w)}
+.drop small{display:block;margin-top:6px;color:var(--w3);font-size:13px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.row{display:flex;gap:12px;align-items:center;margin:10px 0}
+.opt{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer;color:var(--w2)}
+.opt input{accent-color:#fff;width:16px;height:16px}
+.num{width:100%;height:44px;padding:0 14px;background:none;border:1px solid var(--w4);border-radius:10px;font-size:16px}
+.num:focus{border-color:var(--w);outline:0}
+label.f{flex:1;font-size:13px;color:var(--w3)}
+input[type=range]{width:100%;accent-color:#fff;height:28px}
+.msg{min-height:22px;margin-top:12px;font-size:13px;color:var(--w2)}
+.list{margin:0;padding:0;list-style:none;border-top:1px solid var(--w5)}
+.list li{padding:12px 0;border-bottom:1px solid var(--w5);font-size:14px;color:var(--w2)}
+.list b{display:block;font-weight:500;color:var(--w)}
+</style>
+<aside class="panel" id="p-data" aria-label="Daten">
+  <button class="close" data-close aria-label="Schließen">×</button>
+  <h2>Datensatz laden</h2>
+  <p>Die Seite zeigt automatisch die aktuell aufbereiteten Daten. Hier kannst du zusätzlich eine eigene Datei ansehen. Sie wird nur in deinem Browser gelesen, es wird nichts hochgeladen. Jeder Punkt steht für ein ziviles Todesopfer, so wie es die Quelle zählt. Namen enthalten diese Datensätze nicht.</p>
+  <label class="drop" id="drop">Datei hierher ziehen oder auswählen
+    <small>UCDP GED (CSV oder API-JSON) · ACLED-Export (CSV)</small>
+    <input type="file" id="f-file" accept=".csv,.tsv,.txt,.json">
+  </label>
+  <h4>Darstellung</h4>
+  <label class="opt"><input type="radio" name="mode" id="m-v" value="victim" checked> 1 Punkt = 1 ziviles Opfer</label>
+  <label class="opt"><input type="radio" name="mode" id="m-e" value="event"> 1 Punkt = 1 Ereignis</label>
+  <div class="row">
+    <label class="f">Von Jahr<input class="num" id="f-from" type="number" inputmode="numeric" placeholder="alle"></label>
+    <label class="f">Bis Jahr<input class="num" id="f-to" type="number" inputmode="numeric" placeholder="alle"></label>
+  </div>
+  <div class="row"><label class="f">Höchstzahl Punkte<input class="num" id="f-cap" type="number" value="2000000" min="1000" step="100000"></label></div>
+  <div class="row"><button class="btn pri" id="go" disabled>Visualisieren</button><span class="muted" id="fname"></span></div>
+  <div class="msg" id="msg"></div>
+
+  <h4>Testmodus</h4>
+  <p>Platzhalter ohne reale Daten, um die Darstellung mit vielen Punkten zu prüfen.</p>
+  <input type="range" id="t-n" min="10000" max="2000000" step="10000" value="250000" aria-label="Anzahl Platzhalter">
+  <div class="row"><button class="btn" id="t-go">Testmodus starten</button><span class="muted" id="t-v">250 000</span></div>
+
+  <h4>Quellen</h4>
+  <ul class="list">
+    <li><b>UCDP GED</b>Uppsala Conflict Data Program, georeferenzierte Ereignisse mit Zahl der zivilen Todesopfer. <a href="https://ucdp.uu.se/downloads/">Downloads</a></li>
+    <li><b>ACLED</b>Armed Conflict Location &amp; Event Data. Gezählt werden Ereignisse mit Gewalt gegen Zivilpersonen. Export nach Registrierung. <a href="https://acleddata.com/">acleddata.com</a></li>
+    <li><b>Airwars</b>Einzelfälle aus Luftkriegen, teils mit Namen. Import folgt. <a href="https://airwars.org/">airwars.org</a></li>
+  </ul>
+</aside>
+
+<aside class="panel" id="p-about" aria-label="Projekt">
+  <button class="close" data-close aria-label="Schließen">×</button>
+  <h2>Stille Zeugen</h2>
+  <p>Jeder Punkt ist ein Mensch, der in einem bewaffneten Konflikt getötet wurde, ohne Teil der Kämpfe zu sein.</p>
+  <p>Die Arbeit ist bewusst unpolitisch. Sie bündelt nach Konflikt, nicht nach Seite oder Nationalität. Alle Opfer haben dieselbe Form, dieselbe Größe, dasselbe Licht.</p>
+  <p>Jeder Konflikt bildet eine eigene Wolke. Ihre Form folgt den Orten der Ereignisse, ihre Tiefe der Zeit: die jüngsten Einträge vorne. Wer beim selben Ereignis getötet wurde, steht beieinander.</p>
+  <h4>Zur Darstellung</h4>
+  <p>Gerendert mit WebGPU. Wo der Browser kein WebGPU hat, springt WebGL 2 ein. Optimiert für Desktop.</p>
+</aside>
+
+
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+  "three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+  "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+}}
+</script>
+
+<script type="module">
+{
+const $=id=>document.getElementById(id);
+const nf=n=>Number(n).toLocaleString('de-AT');
+const ui={count:$('count'),what:$('what'),src:$('src'),tag:$('tag'),status:$('status'),bar:$('bar'),msg:$('msg'),card:$('card'),labels:$('labels')};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Panels ---------- */
+const panels={data:$('p-data'),about:$('p-about')};
+const closeAll=()=>Object.values(panels).forEach(p=>p.classList.remove('open'));
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const p=panels[b.dataset.open];const was=p.classList.contains('open');closeAll();if(!was)p.classList.add('open')}));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
+
+/* ---------- Worker ---------- */
+const worker=new Worker('src/worker.js');
+let file=null,busy=false;
+const mb=b=>(b/1048576).toFixed(1).replace('.',',');
+const setFile=f=>{file=f;$('fname').textContent=f?f.name+' · '+mb(f.size)+' MB':'';$('go').disabled=!f;ui.msg.textContent=''};
+$('f-file').addEventListener('change',e=>setFile(e.target.files[0]||null));
+const drop=$('drop');
+addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)drop.classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f){setFile(f);panels.data.classList.add('open')}});
+$('go').addEventListener('click',()=>{
+  if(!file||busy)return;busy=true;ui.msg.textContent='Datei wird gelesen …';
+  worker.postMessage({type:'file',file,mode:document.querySelector('input[name=mode]:checked').value,yFrom:+$('f-from').value||0,yTo:+$('f-to').value||0,cap:+$('f-cap').value||2000000});
+});
+$('t-n').addEventListener('input',e=>$('t-v').textContent=nf(e.target.value));
+$('t-go').addEventListener('click',()=>{if(busy)return;busy=true;ui.msg.textContent='';worker.postMessage({type:'test',n:+$('t-n').value})});
+worker.onmessage=e=>{
+  const m=e.data;
+  if(m.type==='progress'){const p=m.total?m.loaded/m.total:0;ui.bar.style.width=(p*100).toFixed(1)+'%';ui.msg.textContent='Gelesen: '+mb(m.loaded)+' von '+mb(m.total)+' MB'}
+  else if(m.type==='phase'){ui.msg.textContent=m.text;if(!D)ui.what.textContent=m.text}
+  else if(m.type==='error'){busy=false;ui.bar.style.width='0';ui.msg.textContent=m.message}
+  else if(m.type==='done'){busy=false;ui.bar.style.width='100%';setTimeout(()=>ui.bar.style.width='0',500);
+    if(!m.test)ui.msg.textContent=nf(m.rows)+' Zeilen gelesen, '+nf(m.events)+' Ereignisse mit zivilen Opfern in '+nf(m.cl.names.length)+' Wolken.'+(m.cut?' '+nf(m.cut)+' ältere Punkte über der Höchstzahl ausgelassen.':'');
+    show(m);if(!m.test)setTimeout(closeAll,900)}
+};
+
+/* ---------- Szene ---------- */
+let THREE,T,renderer,scene,camera,controls,sprite=null,sprite2=null,mat=null,D=null;
+const SIZE=.3,U={};
+let post=null,focusT=50;
+let reveal=0,revealT0=0,labs=[];
+
+async function boot(){
+  try{
+    THREE=await import('three/webgpu');T=await import('three/tsl');
+    const{OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+    renderer=new THREE.WebGPURenderer({canvas:$('gl'),antialias:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.setSize(innerWidth,innerHeight,false);
+    await renderer.init();
+    scene=new THREE.Scene();scene.background=new THREE.Color(0x050505);
+    camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.05,8000);
+    controls=new OrbitControls(camera,$('gl'));
+    controls.enableDamping=true;controls.dampingFactor=.06;controls.rotateSpeed=.5;controls.zoomSpeed=.8;controls.enablePan=false;
+    controls.autoRotate=!reduce;controls.autoRotateSpeed=.7;
+    controls.addEventListener('start',()=>{controls.autoRotate=false;$('gl').classList.add('drag')});
+    controls.addEventListener('end',()=>$('gl').classList.remove('drag'));
+    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85)});
+    // Schärfentiefe: wird stärker, je näher die Kamera an einen Punkt heranzoomt
+    try{
+      const{dof}=await import('three/addons/tsl/display/DepthOfFieldNode.js');
+      post=new THREE.PostProcessing(renderer);
+      const sp=T.pass(scene,camera);
+      U.focus=T.uniform(50);U.focal=T.uniform(20);U.bokeh=T.uniform(0);
+      post.outputNode=dof(sp.getTextureNode('output'),sp.getViewZNode(),U.focus,U.focal,U.bokeh);
+    }catch(e){console.warn('Schärfentiefe nicht verfügbar',e);post=null}
+    ui.status.textContent=renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2 (kein WebGPU verfügbar)';
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
+    renderer.setAnimationLoop(frame);
+    ui.what.textContent='Daten werden geladen …';
+    try{show(await loadPrepared())}
+    catch(e){console.warn('Keine vorbereiteten Daten:',e.message);ui.what.textContent='Punkte werden angeordnet …';busy=true;worker.postMessage({type:'test',n:+$('t-n').value})}
+  }catch(err){
+    console.error(err);ui.what.textContent='Dieser Browser kann die Darstellung nicht starten.';ui.src.textContent='Benötigt WebGPU oder WebGL 2, zum Beispiel in einem aktuellen Chrome, Edge oder Safari.';
+  }
+}
+
+function makeMaterial(posAttr,tAttr){
+  // Deckende Scheiben (mit Tiefe), dazu ein sehr schwacher additiver Schimmer als zweite Ebene
+  const{Fn,vec3,vec4,float,uv,instancedBufferAttribute,instanceIndex,cameraViewMatrix,smoothstep,mix}=T;
+  const pos=instancedBufferAttribute(posAttr),tt=instancedBufferAttribute(tAttr);
+  const appear=U.reveal.mul(1.15).sub(tt).div(.15).clamp(0,1);
+  const isH=instanceIndex.toFloat().equal(U.hover);
+  const dist=cameraViewMatrix.mul(vec4(pos,1)).xyz.length();
+  const fade=float(1).sub(smoothstep(U.near,U.far,dist));
+  const r=uv().mul(2).sub(1).length();
+  const disc=new THREE.SpriteNodeMaterial();
+  disc.transparent=false;disc.depthWrite=true;disc.alphaTest=.5;
+  disc.positionNode=pos;
+  disc.scaleNode=float(SIZE).mul(appear).mul(isH.select(float(2.4),float(1)));
+  disc.colorNode=Fn(()=>{
+    const k=isH.select(float(1),mix(float(.012),float(1),fade.mul(fade).mul(fade)).mul(float(1).sub(U.dim.mul(.75))).mul(U.bright));
+    return vec4(vec3(k),1);
+  })();
+  disc.opacityNode=float(1).sub(smoothstep(.95,1,r));
+  const halo=new THREE.SpriteNodeMaterial();
+  halo.transparent=true;halo.depthWrite=false;halo.blending=THREE.AdditiveBlending;
+  halo.positionNode=pos;
+  halo.scaleNode=float(SIZE*1.9).mul(appear).mul(isH.select(float(2.4),float(1)));
+  halo.colorNode=vec3(1,1,1);
+  halo.opacityNode=float(1).sub(smoothstep(.5,1,r)).pow(2).mul(isH.select(float(.35),fade.mul(fade).mul(fade).mul(.06).mul(float(1).sub(U.dim.mul(.75)))));
+  return[disc,halo];
+}
+
+async function fetchBuf(url,onBytes){
+  const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error(url+' '+r.status);
+  if(!r.body)return await r.arrayBuffer();
+  const rd=r.body.getReader(),parts=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onBytes(n)}
+  const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out.buffer;
+}
+async function loadPrepared(){
+  // Vorberechnete Daten aus dem Build-Skript (data/…); fehlen sie, startet der Testmodus
+  let got=0;const tick=()=>{ui.what.textContent='Daten werden geladen … '+mb(got)+' MB'};
+  const m=JSON.parse(new TextDecoder().decode(await fetchBuf('data/meta.json',n=>{got=n;tick()})));
+  const base=got;
+  const[pb,tb,ib]=await Promise.all(['pos.bin','time.bin','idx.bin'].map(f=>fetchBuf('data/'+f,()=>{})));
+  const pos=new Int16Array(pb),tim=new Uint16Array(tb),P=new Float32Array(pos.length),T=new Float32Array(tim.length);
+  for(let i=0;i<pos.length;i++)P[i]=pos[i]*m.scale;for(let i=0;i<tim.length;i++)T[i]=tim[i]/65535;
+  const e=m.ev;
+  return{type:'done',test:false,prepared:true,updated:m.updated,label:m.label,per:m.per,total:m.total,events:m.events,cut:m.cut,rows:m.rows,y0:m.y0,y1:m.y1,R:m.R,P,T,idx:new Uint32Array(ib),
+    cl:{names:m.cl.names,counts:Uint32Array.from(m.cl.counts),cen:Float32Array.from(m.cl.cen),rs:Float32Array.from(m.cl.rs)},
+    starts:Uint32Array.from(e.starts),counts:Uint32Array.from(e.counts),ids:e.ids,dates:e.dates,pls:e.pls,cos:e.co.map(i=>e.coDict[i]),cfs:e.cf.map(i=>e.cfDict[i]),srcs:e.src.map(i=>e.srcDict[i])};
+}
+
+function show(m){
+  if(sprite){scene.remove(sprite,sprite2);mat.forEach(x=>x.dispose())}
+  D=m;pinned=-1;hovered=-1;hideCard();
+  const off=new Uint32Array(m.cl.counts.length+1);for(let i=0;i<m.cl.counts.length;i++)off[i+1]=off[i]+m.cl.counts[i];m.cl.off=off;
+  mat=makeMaterial(new THREE.InstancedBufferAttribute(m.P,3),new THREE.InstancedBufferAttribute(m.T,1));
+  sprite=new THREE.Sprite(mat[0]);sprite.count=m.total;sprite.frustumCulled=false;
+  sprite2=new THREE.Sprite(mat[1]);sprite2.count=m.total;sprite2.frustumCulled=false;sprite2.renderOrder=1;
+  scene.add(sprite,sprite2);
+  U.hover.value=-1;U.dim.value=0;
+  reveal=reduce?1:0;revealT0=performance.now();
+  const d=m.R*2.5+12;
+  camera.position.set(d*.08,d*.16,d);camera.far=Math.max(800,m.R*30);camera.updateProjectionMatrix();
+  controls.target.set(0,0,0);controls.minDistance=1;controls.maxDistance=m.R*6+60;controls.update();
+  buildLabels(m);
+  ui.tag.hidden=!m.test;
+  countUp(m.total);
+  if(m.test){ui.what.textContent='Platzhalter in '+m.cl.names.length+' Wolken';ui.src.textContent='Lade einen Datensatz von UCDP oder ACLED, um reale Einträge zu zeigen.'}
+  else{ui.what.textContent=m.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte';ui.src.textContent=m.label+' · '+(m.y0===m.y1?m.y0:m.y0+'–'+m.y1)+' · '+nf(m.events)+' Ereignisse · '+nf(m.cl.names.length)+' '+(/^ACLED/.test(m.label)?'Länder':'Konflikte')+(m.updated?' · Stand '+new Date(m.updated).toLocaleDateString('de-AT'):'')}
+}
+function buildLabels(m){
+  ui.labels.replaceChildren();labs=[];
+  const n=m.cl.names.length;
+  for(let c=0;c<Math.min(14,n);c++){
+    if(m.cl.counts[c]<m.total*.004&&c>2)break;
+    const el=document.createElement('div');el.className='lab';
+    const b=document.createElement('b');b.textContent=m.cl.names[c];
+    const s=document.createElement('span');s.textContent=nf(m.cl.counts[c]);
+    el.append(b,s);ui.labels.append(el);labs.push({el,c});
+  }
+}
+let cuT=0;
+function countUp(n){
+  cancelAnimationFrame(cuT);const t0=performance.now(),dur=reduce?0:2400;
+  const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=1-Math.pow(1-k,3);ui.count.textContent=nf(Math.round(n*e));if(k<1)cuT=requestAnimationFrame(step)};
+  cuT=requestAnimationFrame(step);
+}
+
+/* ---------- Auswahl ---------- */
+const ndc={x:0,y:0};let mouse=null,moved=false,hovered=-1,pinned=-1,down=null;
+const cv=$('gl');
+cv.addEventListener('pointermove',e=>{mouse={x:e.clientX,y:e.clientY};ndc.x=e.clientX/innerWidth*2-1;ndc.y=-(e.clientY/innerHeight)*2+1;moved=true});
+cv.addEventListener('pointerleave',()=>{mouse=null;moved=true});
+cv.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
+cv.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(dx*dx+dy*dy>16)return;
+  if(hovered>=0){pinned=hovered;ui.card.classList.add('pin');fillCard(pinned);placeCard(e.clientX,e.clientY)}else unpin()});
+$('cardx').addEventListener('click',unpin);
+addEventListener('keydown',e=>{if(e.key==='Escape'){unpin();closeAll()}});
+function unpin(){pinned=-1;ui.card.classList.remove('pin');if(hovered<0)hideCard()}
+function hideCard(){ui.card.classList.remove('on','pin')}
+
+let ray=null;
+function pick(){return mouse?pickAt(ndc.x,ndc.y,6):-1}
+function pickAt(nx,ny,px){
+  if(!D)return -1;
+  ray??=new THREE.Raycaster();
+  ray.setFromCamera({x:nx,y:ny},camera);
+  const o=ray.ray.origin,d=ray.ray.direction,P=D.P,Tm=D.T,lim=reveal*1.15-.15;
+  const ox=o.x,oy=o.y,oz=o.z,dx=d.x,dy=d.y,dz=d.z;
+  // Trefferradius wächst leicht mit der Entfernung, damit kleine Punkte greifbar bleiben
+  const k=Math.tan(camera.fov*Math.PI/360)*2/innerHeight*px;
+  let best=-1,bt=Infinity;
+  for(let i=0,j=0;i<D.total;i++,j+=3){if(Tm[i]>lim)continue;const vx=P[j]-ox,vy=P[j+1]-oy,vz=P[j+2]-oz,t=vx*dx+vy*dy+vz*dz;if(t<=0||t>=bt)continue;const r=Math.max(SIZE*.5,t*k);if(vx*vx+vy*vy+vz*vz-t*t<r*r){bt=t;best=i}}
+  return best;
+}
+const fmtDate=s=>{if(!s)return'Datum unbekannt';if(s.length===4)return s;const[y,mo,da]=s.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('de-AT',{day:'numeric',month:'long',year:'numeric'})};
+function clusterOf(i){const o=D.cl.off;let a=0,b=o.length-2;while(a<b){const c=(a+b+1)>>1;if(o[c]<=i)a=c;else b=c-1}return a}
+function fillCard(i){
+  const h=$('c-h'),p=$('c-p'),dl=$('c-d');
+  const rows=[];
+  if(D.test){h.textContent='Platzhalter Nr. '+nf(i+1);p.textContent='Keine realen Daten';rows.push(['Wolke',D.cl.names[clusterOf(i)]],['Modus','Testmodus zur Prüfung der Darstellung'])}
+  else{
+    const e=D.idx[i],n=D.counts[e];
+    h.textContent=fmtDate(D.dates[e]);
+    p.textContent=[D.pls[e],D.cos[e]].filter(Boolean).join(' · ')||'Ort unbekannt';
+    if(D.cfs[e])rows.push(['Konflikt',D.cfs[e]]);
+    rows.push(D.per?['Opfer',nf(n)+' zivile Todesopfer bei diesem Ereignis']:['Opfer',n>1?nf(i-D.starts[e]+1)+' von '+nf(n)+' zivilen Todesopfern dieses Ereignisses':'1 ziviles Todesopfer']);
+    rows.push(['Quelle',D.srcs[e]]);
+    if(D.ids[e])rows.push(['Ereignis',String(D.ids[e])]);
+  }
+  dl.replaceChildren(...rows.flatMap(([a,b])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;return[dt,dd]}));
+}
+function placeCard(x,y){
+  const c=ui.card,w=c.offsetWidth,h=c.offsetHeight;
+  let l=x+22,t=y+22;if(l+w>innerWidth-16)l=x-w-22;if(t+h>innerHeight-16)t=y-h-22;
+  c.style.transform=`translate(${Math.max(16,l)}px,${Math.max(16,t)}px)`;
+}
+
+/* ---------- Frame ---------- */
+let pf=0,v3=null;
+function frame(){
+  const now=performance.now();
+  if(D&&reveal<1){reveal=Math.min(1,(now-revealT0)/4200);U.reveal.value=1-Math.pow(1-reveal,2)}
+  else if(D)U.reveal.value=1;
+  controls.update();
+  camera.updateMatrixWorld();
+  let cd=0;
+  if(D){cd=camera.position.length();U.near.value=Math.max(0,cd-D.R*.85);U.far.value=cd+D.R*.2}
+  pf++;
+  const every=!D?1:D.total>900000?3:D.total>400000?2:1;
+  if(mouse&&D&&(moved||pf%every===0)){moved=false;const h=pick();
+    if(pinned<0){
+      if(h!==hovered){hovered=h;if(h>=0){fillCard(h);ui.card.classList.add('on')}else hideCard()}
+      if(h>=0)placeCard(mouse.x,mouse.y);
+    }else hovered=h;
+    cv.classList.toggle('hit',h>=0);
+  }else if(!mouse&&hovered>=0){hovered=-1;if(pinned<0)hideCard()}
+  const sel=pinned>=0?pinned:hovered;
+  U.hover.value=sel;U.dim.value+=((pinned>=0?1:0)-U.dim.value)*.08;
+  if(D&&labs.length){
+    v3??=new THREE.Vector3();
+    const near=U.near.value,far=U.far.value,show=U.reveal.value>.6,placed=[];
+    for(const L of labs){const c=L.c,r=D.cl.rs[c];
+      v3.set(D.cl.cen[c*3],D.cl.cen[c*3+1]+r*1.08,D.cl.cen[c*3+2]);
+      const dist=v3.distanceTo(camera.position);v3.project(camera);
+      const sx=(v3.x+1)/2*innerWidth,sy=(1-v3.y)/2*innerHeight;
+      let vis=show&&v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;
+      if(vis&&placed.some(p=>Math.abs(p[0]-sx)<150&&Math.abs(p[1]-sy)<38))vis=false;
+      if(vis)placed.push([sx,sy]);
+      const f=Math.max(0,1-Math.max(0,(dist-near)/(far-near)));
+      L.el.style.opacity=vis?(f*f*(pinned>=0?.3:1)).toFixed(2):'0';
+      if(vis)L.el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`;
+    }
+  }
+  if(post&&D){
+    // Fokus: ausgewählter Punkt, sonst der nächste Punkt in Bildmitte
+    let target=focusT;
+    if(sel>=0){const P=D.P;target=Math.hypot(P[sel*3]-camera.position.x,P[sel*3+1]-camera.position.y,P[sel*3+2]-camera.position.z)}
+    else if(pf%4===0){const c=pickAt(0,0,40),P=D.P;focusT=c>=0?Math.hypot(P[c*3]-camera.position.x,P[c*3+1]-camera.position.y,P[c*3+2]-camera.position.z):Math.max(4,cd-D.R*.6);target=focusT}
+    U.focus.value+=(target-U.focus.value)*.12;
+    const z=Math.max(0,U.focus.value),a=Math.min(1,Math.max(0,(D.R*.9-z)/(D.R*.9-3)));
+    U.bokeh.value+=(a*a*2.4-U.bokeh.value)*.1;
+    U.focal.value=Math.max(.6,z*.2);
+  }
+  if(post&&U.bokeh.value>.02)post.render();else renderer.render(scene,camera);
+}
+boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
