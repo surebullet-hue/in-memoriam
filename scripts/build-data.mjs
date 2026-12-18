@@ -92,7 +92,7 @@ async function ucdpAll(version, token) {
 }
 async function fromUCDP() {
   const token = process.env.UCDP_TOKEN;
-  if (!token) fail('UCDP_TOKEN fehlt. Lege das Token als Secret bzw. Umgebungsvariable an (siehe README).');
+  if (!token) { log('UCDP_TOKEN fehlt (noch). Es werden keine Daten erzeugt, die Seite läuft im Testmodus. Token als Secret anlegen, siehe README.'); process.exit(0); }
   const yy = new Date().getUTCFullYear() % 100;
   let ged = process.env.UCDP_GED_VERSION;
   if (!ged) {

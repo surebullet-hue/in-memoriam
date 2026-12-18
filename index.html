@@ -77,6 +77,7 @@ nav .link:hover{color:var(--w)}
   <div class="side">
     <div><b>1 Punkt = 1 Mensch</b></div>
     <div>Ziehen zum Drehen · Scrollen zum Zoomen · Klick hält Auswahl</div>
+    <div id="s-hint" hidden><span class="ring"></span>Dokumentierte Geschichte, zum Öffnen klicken</div>
     <div id="status">–</div>
   </div>
 </section>
@@ -121,6 +122,45 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 .list li{padding:12px 0;border-bottom:1px solid var(--w5);font-size:14px;color:var(--w2)}
 .list b{display:block;font-weight:500;color:var(--w)}
 </style>
+<style>
+.sdim{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 65% at 72% 50%,rgba(5,5,5,.1) 0%,rgba(5,5,5,.7) 50%,rgba(5,5,5,.94) 100%);opacity:0;transition:opacity .9s}
+.sdim.on{opacity:1}
+.story{position:fixed;left:40px;top:50%;width:min(440px,38vw);transform:translate(-14px,-50%);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:4}
+.story.on{opacity:1;transform:translate(0,-50%);pointer-events:auto;transition-delay:.7s}
+.story .ph{width:112px;height:112px;border-radius:50%;border:1px solid var(--w);margin-bottom:28px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.story .ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.story .ph:empty::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--w)}
+.story h2{margin:0;font-weight:300;font-size:44px;line-height:1.05;letter-spacing:-.01em}
+.story .local{margin-top:8px;color:var(--w3);font-size:15px}
+.story .meta{margin-top:20px;color:var(--w2);font-size:15px}
+.story p{margin:16px 0 0;font-size:17px;line-height:1.55;color:var(--w2)}
+.story .src{margin-top:18px;font-size:13px;color:var(--w3)}
+.story .acts{display:flex;gap:8px;margin-top:28px;flex-wrap:wrap;align-items:center}
+.story a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.story .nav{flex-basis:100%;display:flex;gap:6px;align-items:center;margin-top:10px}
+.story #s-count{font-size:13px;color:var(--w3);margin-right:8px;font-variant-numeric:tabular-nums}
+.story .nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--w4);background:none;cursor:pointer;font-size:15px}
+.story .nav button:hover{border-color:var(--w)}
+.foot,#labels{transition:opacity .6s}
+body.storymode .foot,body.storymode #labels{opacity:0}
+.ring{display:inline-block;width:11px;height:11px;border:1px solid var(--w);border-radius:50%;vertical-align:-1px;margin-right:6px}
+#s-hint[hidden]{display:none}
+</style>
+<div class="sdim" id="sdim"></div>
+<section class="story" id="story" aria-live="polite" aria-label="Geschichte">
+  <div class="ph" id="s-ph"></div>
+  <h2 id="s-name"></h2>
+  <div class="local" id="s-local"></div>
+  <div class="meta" id="s-meta"></div>
+  <p id="s-text"></p>
+  <div class="src" id="s-src"></div>
+  <div class="acts">
+    <a class="btn pri" id="s-link" target="_blank" rel="noopener">Ganze Geschichte lesen</a>
+    <button class="btn" id="s-close">Zurück zur Wolke</button>
+    <div class="nav"><span id="s-count"></span><button id="s-prev" aria-label="Vorherige Geschichte">←</button><button id="s-next" aria-label="Nächste Geschichte">→</button></div>
+  </div>
+</section>
+
 <aside class="panel" id="p-data" aria-label="Daten">
   <button class="close" data-close aria-label="Schließen">×</button>
   <h2>Datensatz laden</h2>
@@ -149,6 +189,7 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
   <ul class="list">
     <li><b>UCDP GED</b>Uppsala Conflict Data Program, georeferenzierte Ereignisse mit Zahl der zivilen Todesopfer. <a href="https://ucdp.uu.se/downloads/">Downloads</a></li>
     <li><b>ACLED</b>Armed Conflict Location &amp; Event Data. Gezählt werden Ereignisse mit Gewalt gegen Zivilpersonen. Export nach Registrierung. <a href="https://acleddata.com/">acleddata.com</a></li>
+    <li><b>Memorial</b>Every Casualty Counts und Casualty Recorders Network, Geschichten einzelner Menschen. <a href="https://memorial.everycasualty.org/">memorial.everycasualty.org</a></li>
     <li><b>Airwars</b>Einzelfälle aus Luftkriegen, teils mit Namen. Import folgt. <a href="https://airwars.org/">airwars.org</a></li>
   </ul>
 </aside>
@@ -159,6 +200,8 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
   <p>Jeder Punkt ist ein Mensch, der in einem bewaffneten Konflikt getötet wurde, ohne Teil der Kämpfe zu sein.</p>
   <p>Die Arbeit ist bewusst unpolitisch. Sie bündelt nach Konflikt, nicht nach Seite oder Nationalität. Alle Opfer haben dieselbe Form, dieselbe Größe, dasselbe Licht.</p>
   <p>Jeder Konflikt bildet eine eigene Wolke. Ihre Form folgt den Orten der Ereignisse, ihre Tiefe der Zeit: die jüngsten Einträge vorne. Wer beim selben Ereignis getötet wurde, steht beieinander.</p>
+  <h4>Geschichten</h4>
+  <p>Weiße Ringe markieren Menschen, deren Geschichte dokumentiert ist. Ein Klick führt zu ihnen. Die Geschichten stammen aus Memorial von Every Casualty Counts und dem Casualty Recorders Network, die Angehörige nach Möglichkeit um ihre Zustimmung gebeten haben.</p>
   <h4>Zur Darstellung</h4>
   <p>Gerendert mit WebGPU. Wo der Browser kein WebGPU hat, springt WebGL 2 ein. Optimiert für Desktop.</p>
 </aside>
@@ -231,10 +274,10 @@ async function boot(){
     camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.05,8000);
     controls=new OrbitControls(camera,$('gl'));
     controls.enableDamping=true;controls.dampingFactor=.06;controls.rotateSpeed=.5;controls.zoomSpeed=.8;controls.enablePan=false;
-    controls.autoRotate=!reduce;controls.autoRotateSpeed=.7;
+    controls.autoRotate=false;controls.autoRotateSpeed=0;
     controls.addEventListener('start',()=>{controls.autoRotate=false;$('gl').classList.add('drag')});
     controls.addEventListener('end',()=>$('gl').classList.remove('drag'));
-    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85)});
+    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85),sHover:T.uniform(-1),sOpen:T.uniform(-1),sShow:T.uniform(0),hScale:T.uniform(2.4)});
     // Schärfentiefe: wird stärker, je näher die Kamera an einen Punkt heranzoomt
     try{
       const{dof}=await import('three/addons/tsl/display/DepthOfFieldNode.js');
@@ -266,7 +309,7 @@ function makeMaterial(posAttr,tAttr){
   const disc=new THREE.SpriteNodeMaterial();
   disc.transparent=false;disc.depthWrite=true;disc.alphaTest=.5;
   disc.positionNode=pos;
-  disc.scaleNode=float(SIZE).mul(appear).mul(isH.select(float(2.4),float(1)));
+  disc.scaleNode=float(SIZE).mul(appear).mul(isH.select(U.hScale,float(1)));
   disc.colorNode=Fn(()=>{
     const k=isH.select(float(1),mix(float(.012),float(1),fade.mul(fade).mul(fade)).mul(float(1).sub(U.dim.mul(.75))).mul(U.bright));
     return vec4(vec3(k),1);
@@ -275,7 +318,7 @@ function makeMaterial(posAttr,tAttr){
   const halo=new THREE.SpriteNodeMaterial();
   halo.transparent=true;halo.depthWrite=false;halo.blending=THREE.AdditiveBlending;
   halo.positionNode=pos;
-  halo.scaleNode=float(SIZE*1.9).mul(appear).mul(isH.select(float(2.4),float(1)));
+  halo.scaleNode=float(SIZE*1.9).mul(appear).mul(isH.select(U.hScale,float(1)));
   halo.colorNode=vec3(1,1,1);
   halo.opacityNode=float(1).sub(smoothstep(.5,1,r)).pow(2).mul(isH.select(float(.35),fade.mul(fade).mul(fade).mul(.06).mul(float(1).sub(U.dim.mul(.75)))));
   return[disc,halo];
@@ -316,6 +359,8 @@ function show(m){
   camera.position.set(d*.08,d*.16,d);camera.far=Math.max(800,m.R*30);camera.updateProjectionMatrix();
   controls.target.set(0,0,0);controls.minDistance=1;controls.maxDistance=m.R*6+60;controls.update();
   buildLabels(m);
+  resetStory();placeStories();
+  if(spin0===null&&!reduce){spin0=performance.now();controls.autoRotate=true}
   ui.tag.hidden=!m.test;
   countUp(m.total);
   if(m.test){ui.what.textContent='Platzhalter in '+m.cl.names.length+' Wolken';ui.src.textContent='Lade einen Datensatz von UCDP oder ACLED, um reale Einträge zu zeigen.'}
@@ -346,9 +391,10 @@ cv.addEventListener('pointermove',e=>{mouse={x:e.clientX,y:e.clientY};ndc.x=e.cl
 cv.addEventListener('pointerleave',()=>{mouse=null;moved=true});
 cv.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
 cv.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(dx*dx+dy*dy>16)return;
+  if(fly)return;const sk=storyAt(e.clientX,e.clientY);if(sk>=0){openStory(sk);return}if(openS>=0){closeStory();return}
   if(hovered>=0){pinned=hovered;ui.card.classList.add('pin');fillCard(pinned);placeCard(e.clientX,e.clientY)}else unpin()});
 $('cardx').addEventListener('click',unpin);
-addEventListener('keydown',e=>{if(e.key==='Escape'){unpin();closeAll()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){unpin();closeAll();closeStory()}});
 function unpin(){pinned=-1;ui.card.classList.remove('pin');if(hovered<0)hideCard()}
 function hideCard(){ui.card.classList.remove('on','pin')}
 
@@ -391,25 +437,119 @@ function placeCard(x,y){
 
 /* ---------- Frame ---------- */
 let pf=0,v3=null;
+/* ---------- Geschichten ---------- */
+let spin0=null,STORIES=[],SP=null,storyMarks=null,storyMat=null,hoverStory=-1,openS=-1,fly=null,saved=null;
+fetch('stories/stories.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{STORIES=j?(Array.isArray(j)?j:(j.stories||[])):[];if(D&&scene)placeStories()}).catch(()=>{});
+function placeStories(){
+  if(storyMarks){scene.remove(storyMarks);storyMat.dispose();storyMarks=null}
+  SP=null;$('s-hint').hidden=true;
+  if(!STORIES.length||!D)return;
+  const n=STORIES.length,pos=new Float32Array(n*3),used=new Set();SP=new Int32Array(n);
+  STORIES.forEach((s,k)=>{
+    let best=-1;
+    // passendes Ereignis: gleiches Land, Datum möglichst nah
+    if(!D.test&&D.cos){
+      const want=(s.match&&s.match.length?s.match:[s.country||'']).map(x=>String(x).toLowerCase()).filter(Boolean),sd=Date.parse(s.date)||0;let bd=Infinity;
+      for(let e=0;e<D.events;e++){const c=String(D.cos[e]||'').toLowerCase();if(!want.some(w=>c.includes(w)))continue;
+        const i=D.starts[e];if(used.has(i))continue;const dd=Math.abs((Date.parse(D.dates[e])||0)-sd);if(dd<bd){bd=dd;best=i}}
+    }
+    // sonst (Testmodus): eine Wolke reihum, Punkt im vorderen Bereich
+    if(best<0){const o=D.cl.off,C=D.cl.names.length,c=k%C,cnt=o[c+1]-o[c];best=o[c]+Math.min(cnt-1,Math.floor(cnt*(.5+(k*.37)%.45)))}
+    while(used.has(best)&&best+1<D.total)best++;
+    used.add(best);SP[k]=best;pos[k*3]=D.P[best*3];pos[k*3+1]=D.P[best*3+1];pos[k*3+2]=D.P[best*3+2];
+  });
+  const{float,vec3,uv,instancedBufferAttribute,instanceIndex,time,smoothstep}=T;
+  const p=instancedBufferAttribute(new THREE.InstancedBufferAttribute(pos,3));
+  const m=new THREE.SpriteNodeMaterial();
+  m.transparent=true;m.depthWrite=false;m.depthTest=false;m.sizeAttenuation=false;
+  m.positionNode=p;
+  const id=instanceIndex.toFloat(),isH=id.equal(U.sHover),isO=id.equal(U.sOpen);
+  const pulse=time.mul(1.3).add(id.mul(1.7)).sin().mul(.05).add(1);
+  m.scaleNode=float(.032).mul(isO.select(float(1.9),isH.select(float(1.3),pulse))).mul(U.sShow);
+  m.colorNode=vec3(1,1,1);
+  const r=uv().mul(2).sub(1).length();
+  const ring=smoothstep(.885,.91,r).mul(float(1).sub(smoothstep(.93,.955,r)));
+  const k=U.sOpen.lessThan(0).select(isH.select(float(1),float(.8)),isO.select(float(1),float(.12)));
+  m.opacityNode=ring.mul(k);
+  storyMat=m;storyMarks=new THREE.Sprite(m);storyMarks.count=n;storyMarks.frustumCulled=false;storyMarks.renderOrder=5;
+  scene.add(storyMarks);$('s-hint').hidden=false;
+}
+function storyAt(mx,my){
+  if(!SP)return -1;v3??=new THREE.Vector3();let best=-1,bd=24*24;
+  for(let k=0;k<SP.length;k++){const i=SP[k];v3.set(D.P[i*3],D.P[i*3+1],D.P[i*3+2]).project(camera);if(v3.z>1)continue;
+    const dx=(v3.x+1)/2*innerWidth-mx,dy=(1-v3.y)/2*innerHeight-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=k}}
+  return best;
+}
+function storyTip(k){
+  const s=STORIES[k];$('c-h').textContent=s.name;$('c-p').textContent=[s.place,s.country].filter(Boolean).join(' · ');
+  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent='Geschichte';dd.textContent='Klicken, um sie zu öffnen';
+  $('c-d').replaceChildren(dt,dd);ui.card.classList.add('on');
+}
+function fillStory(k){
+  const s=STORIES[k];
+  $('s-name').textContent=s.name||'';$('s-local').textContent=s.nameLocal||'';
+  $('s-meta').textContent=[s.age?s.age+' Jahre':'',[s.place,s.country].filter(Boolean).join(', '),s.date?fmtDate(s.date):''].filter(Boolean).join(' · ');
+  $('s-text').textContent=s.text||'';$('s-count').textContent=(k+1)+' / '+STORIES.length;
+  $('s-src').textContent=(s.photo?'Text und Foto: ':'Quelle: ')+[s.source,'Memorial, Every Casualty Counts'].filter(Boolean).join(' · ');
+  const a=$('s-link');if(/^https:\/\//.test(s.url||'')){a.href=s.url;a.hidden=false}else a.hidden=true;
+  const ph=$('s-ph');ph.replaceChildren();
+  if(s.photo){const img=new Image();img.alt='Foto: '+(s.name||'');img.referrerPolicy='no-referrer';img.style.objectPosition=s.photoPos||'50% 30%';if(s.photoZoom>1){img.style.transform='scale('+s.photoZoom+')';img.style.transformOrigin=s.photoPos||'50% 30%'}img.onerror=()=>img.remove();img.src=s.photo;ph.append(img)}
+}
+function openStory(k){
+  if(!SP||k<0)return;
+  const first=openS<0;openS=k;U.sOpen.value=k;hoverStory=-1;U.sHover.value=-1;
+  pinned=-1;hovered=-1;ui.card.classList.remove('on','pin');cv.classList.remove('hit');
+  if(first)saved={p:camera.position.clone(),t:controls.target.clone()};
+  controls.autoRotate=false;
+  const i=SP[k],P=new THREE.Vector3(D.P[i*3],D.P[i*3+1],D.P[i*3+2]);
+  camera.updateMatrixWorld();
+  const dir=camera.position.clone().sub(controls.target).normalize(),right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0).normalize();
+  const dist=9,t1=P.clone().addScaledVector(right,-dist*.3),p1=t1.clone().addScaledVector(dir,dist);
+  fly={t:performance.now(),dur:reduce?1:(first?1900:1300),p0:camera.position.clone(),p1,a0:controls.target.clone(),a1:t1};
+  controls.enabled=false;
+  U.hScale.value=1;fillStory(k);document.body.classList.add('storymode');$('sdim').classList.add('on');$('story').classList.add('on');
+}
+function closeStory(){
+  if(openS<0)return;resetStory();
+  if(saved){fly={t:performance.now(),dur:reduce?1:1500,p0:camera.position.clone(),p1:saved.p,a0:controls.target.clone(),a1:saved.t};controls.enabled=false}
+  saved=null;
+}
+function resetStory(){openS=-1;if(U.sOpen){U.sOpen.value=-1;U.hScale.value=2.4}document.body.classList.remove('storymode');$('sdim').classList.remove('on');$('story').classList.remove('on')}
+$('s-close').addEventListener('click',closeStory);
+$('s-prev').addEventListener('click',()=>openStory((openS-1+STORIES.length)%STORIES.length));
+$('s-next').addEventListener('click',()=>openStory((openS+1)%STORIES.length));
+addEventListener('keydown',e=>{if(openS<0||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')$('s-next').click();else if(e.key==='ArrowLeft')$('s-prev').click()});
+
 function frame(){
   const now=performance.now();
   if(D&&reveal<1){reveal=Math.min(1,(now-revealT0)/4200);U.reveal.value=1-Math.pow(1-reveal,2)}
   else if(D)U.reveal.value=1;
-  controls.update();
+  if(fly){const k=Math.min(1,(now-fly.t)/fly.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.a0,fly.a1,e);camera.lookAt(controls.target);
+    if(k>=1){fly=null;controls.enabled=true;controls.update()}}
+  else{
+    // Startbewegung: kurze Drehung, die nach knapp 3 Sekunden ausrollt
+    if(spin0>0){const k=(now-spin0)/2800;if(k>=1||!controls.autoRotate){controls.autoRotate=false;spin0=-1}else controls.autoRotateSpeed=2.4*(1-k)*(1-k)}
+    controls.update();
+  }
   camera.updateMatrixWorld();
+  if(D&&U.sShow)U.sShow.value=Math.min(1,Math.max(0,(U.reveal.value-.7)/.3));
+  if(SP&&!fly){const hs=mouse?storyAt(mouse.x,mouse.y):-1;
+    if(hs!==hoverStory){hoverStory=hs;U.sHover.value=hs;if(hs>=0&&openS<0){storyTip(hs);hovered=-1}else if(openS<0&&pinned<0)ui.card.classList.remove('on')}
+    if(hs>=0){cv.classList.add('hit');if(openS<0)placeCard(mouse.x,mouse.y)}}
   let cd=0;
   if(D){cd=camera.position.length();U.near.value=Math.max(0,cd-D.R*.85);U.far.value=cd+D.R*.2}
   pf++;
   const every=!D?1:D.total>900000?3:D.total>400000?2:1;
-  if(mouse&&D&&(moved||pf%every===0)){moved=false;const h=pick();
+  if(mouse&&D&&hoverStory<0&&openS<0&&!fly&&(moved||pf%every===0)){moved=false;const h=pick();
     if(pinned<0){
       if(h!==hovered){hovered=h;if(h>=0){fillCard(h);ui.card.classList.add('on')}else hideCard()}
       if(h>=0)placeCard(mouse.x,mouse.y);
     }else hovered=h;
     cv.classList.toggle('hit',h>=0);
   }else if(!mouse&&hovered>=0){hovered=-1;if(pinned<0)hideCard()}
-  const sel=pinned>=0?pinned:hovered;
-  U.hover.value=sel;U.dim.value+=((pinned>=0?1:0)-U.dim.value)*.08;
+  const sel=openS>=0?SP[openS]:(pinned>=0?pinned:hovered);
+  U.hover.value=sel;U.dim.value+=((pinned>=0||openS>=0?1:0)-U.dim.value)*.08;
   if(D&&labs.length){
     v3??=new THREE.Vector3();
     const near=U.near.value,far=U.far.value,show=U.reveal.value>.6,placed=[];

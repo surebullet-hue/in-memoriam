@@ -41,6 +41,18 @@ Unter Settings → Secrets and variables → Actions → Tab **Variables**:
 
 Das Skript erkennt die neueste GED-Version automatisch und ergänzt die monatlichen, vorläufigen **Candidate**-Datensätze für die Zeit danach.
 
+## Geschichten (Memorial)
+
+Weiße Ringe in der Wolke markieren Menschen, deren Geschichte auf [Memorial](https://memorial.everycasualty.org/) von Every Casualty Counts dokumentiert ist. Ein Klick fliegt die Kamera zum Punkt, dunkelt den Rest ab und zeigt Name, Ort, Datum, eine Kurzfassung und den Link zur ganzen Geschichte. Pfeiltasten wechseln zur nächsten Geschichte, Esc führt zurück.
+
+Die Auswahl liegt in `stories/stories.json` und wird von Hand gepflegt:
+
+- `text` ist eine eigene, kurze Zusammenfassung, nicht der Originaltext. Die vollständige Geschichte bleibt auf Memorial (`url`).
+- `match` enthält Ländernamen, über die der Punkt in der passenden Wolke gesucht wird (UCDP schreibt z. B. „Myanmar (Burma)“, „DR Congo (Zaire)“, Gaza unter „Israel“). Gewählt wird das Ereignis im selben Land mit dem nächstliegenden Datum. Im Testmodus werden die Ringe reihum auf die Wolken verteilt.
+- `photo` ist derzeit die Bild-URL auf Memorial, das Foto wird von dort geladen (mit Quellenangabe und Link). Nach einer Freigabe durch Every Casualty Counts besser eine lokale Kopie nach `stories/photos/` legen und den Pfad eintragen. `photoPos` legt den Ausschnitt im Kreis fest, `photoZoom` zoomt bei Ganzkörperfotos auf das Gesicht. Ohne Foto erscheint ein Kreis mit Punkt. Fotos werden schwarzweiß gezeigt.
+- In der Vorschau in Claude erscheinen die Fotos nicht, weil dort keine externen Bilder geladen werden dürfen. Auf GitHub Pages funktionieren sie.
+- Wird eine Geschichte auf Memorial geändert oder entfernt, hier ebenso anpassen oder löschen.
+
 ## Lokal testen
 
 Voraussetzung: Node.js 20 oder neuer.
@@ -62,7 +74,7 @@ Die Seite muss über einen Webserver laufen, ein Doppelklick auf `index.html` fu
 
 Netlify, Cloudflare Pages oder Vercel funktionieren genauso:
 
-- Build-Befehl: `mkdir -p site && cp -r index.html fonts src site/ && node scripts/build-data.mjs --out site/data`
+- Build-Befehl: `mkdir -p site && cp -r index.html fonts src stories site/ && node scripts/build-data.mjs --out site/data`
 - Ausgabeordner: `site`
 - Umgebungsvariable: `UCDP_TOKEN`
 
