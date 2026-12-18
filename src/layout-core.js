@@ -110,7 +110,7 @@ function placeCluster(evs,per,n,rnd){
     for(let q=0;q<reps;q++){
       let px=cx,py=cy;
       if(big){const j=Math.floor(rnd()*E),w=mixMax*Math.sqrt(rnd());px=cx+(GX[j]-cx)*w;py=cy+(GY[j]-cy)*w;r=DG*1.1;fails=0}
-      if(span>DG){cz=cz0+span*rnd();if(!big)r=Math.max(DG*1.1,r*.8)}
+      if(span>DG){cz=cz0+span*rnd();if(!big)r=Math.max(DG*1.1,r*.8)}else cz=cz0;
       if(big)cz+=gauss(rnd)*(R0*.05+DG*2);
       for(;;){
         const u=rnd()*2-1,ph=rnd()*6.283,sq=Math.sqrt(1-u*u),rr=r*Math.cbrt(rnd());
