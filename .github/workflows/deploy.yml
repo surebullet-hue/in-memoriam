@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 22
       - name: Seite zusammenstellen
-        run: mkdir -p site && cp -r index.html fonts src stories site/
+        run: mkdir -p site && cp -r index.html favicon.svg favicon-32.png apple-touch-icon.png fonts src stories site/
       - name: Daten von UCDP holen und aufbereiten
         env:
           UCDP_TOKEN: ${{ secrets.UCDP_TOKEN }}
