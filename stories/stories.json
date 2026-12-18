@@ -1,188 +1,188 @@
 {
- "info": "Kuratierte Geschichten aus Memorial (memorial.everycasualty.org), Every Casualty Counts und Casualty Recorders Network. Texte sind eigene Kurzfassungen, die vollständige Geschichte liegt unter url. photo: Bild-URL von Memorial (wird von dort geladen) oder nach Freigabe eine lokale Kopie in stories/photos/. photoPos: Bildausschnitt im Kreis (CSS object-position), photoZoom: optionaler Zoom auf diesen Punkt (z. B. 2 bei Ganzkörperfotos). Leeres photo = Kreis mit Punkt. match = Ländernamen, mit denen der Punkt in der passenden Wolke gesucht wird (UCDP- und ACLED-Schreibweisen).",
- "stories": [
-  {
-   "id": "volodymyr-prenko",
-   "name": "Volodymyr Prenko",
-   "nameLocal": "Володимир Пренко",
-   "age": 49,
-   "date": "2024-01-07",
-   "place": "Kyjiw",
-   "country": "Ukraine",
-   "match": [
-    "ukraine"
-   ],
-   "text": "Fahrer und leidenschaftlicher Autoschrauber. Nach einem Angriff auf Kyjiw brachte er seine Frau, seine Schwiegermutter und seinen Sohn aus dem brennenden Haus in Sicherheit. Er starb fünf Tage später an seinen Verletzungen.",
-   "source": "Ukraine Memorial Platform",
-   "url": "https://memorial.everycasualty.org/people/volodymyr-prenko/",
-   "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Volodymyr-Prenko.jpg",
-   "photoPos": "50% 25%"
-  },
-  {
-   "id": "oleksii-halonka",
-   "name": "Oleksii Halonka",
-   "nameLocal": "Олексій Галонка",
-   "age": 72,
-   "date": "2025-01-03",
-   "place": "Tschernihiw",
-   "country": "Ukraine",
-   "match": [
-    "ukraine"
-   ],
-   "text": "Philologe und Dozent, der bis zuletzt unterrichtete und an einer Schule ein Theater gründete. Nachdem sein Haus 2022 abgebrannt war, blieb er und richtete sich eine Sommerküche ein. Er starb in seinem Hof.",
-   "source": "Ukraine Memorial Platform",
-   "url": "https://memorial.everycasualty.org/people/oleksii-halonka/",
-   "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0103-UMP-Oleksii-Halonka-576x1024.jpg",
-   "photoPos": "51% 13%",
-   "photoZoom": 2.4
-  },
-  {
-   "id": "ramzi-abu-sahloul",
-   "name": "Ramzi Abu Sahloul",
-   "nameLocal": "رمزي أبو سحلول",
-   "age": 51,
-   "date": "2024-01-22",
-   "place": "Al-Mawasi, Khan Younis",
-   "country": "Palästina",
-   "match": [
-    "israel",
-    "palestin"
-   ],
-   "text": "Kleiderhändler und Familienvater. Mit seiner Familie nahm er rund 300 Vertriebene in seinen Häusern auf. Er wurde erschossen, als er unter einer weißen Fahne zu seiner Mutter und seinem Bruder gelangen wollte.",
-   "source": "We Are Not Numbers, mit Recherche von ECC",
-   "url": "https://memorial.everycasualty.org/people/ramzi-abu-sahloul/",
-   "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Ramzi-Abu-Sahloul-e1759928951666-243x300.jpg",
-   "photoPos": "52% 20%",
-   "photoZoom": 1.5
-  },
-  {
-   "id": "asha-hassan-warsame",
-   "name": "Asha Hassan Warsame",
-   "nameLocal": "Caasha Xasan Warsame",
-   "age": 28,
-   "date": "2024-01-10",
-   "place": "Afgoye",
-   "country": "Somalia",
-   "match": [
-    "somalia"
-   ],
-   "text": "Sie verkaufte Obst und Gemüse auf dem Markt von Afgoye und ernährte damit ihre fünfköpfige Familie. Sie starb bei einem Anschlag auf diesen Markt, während sie wie jeden Tag arbeitete.",
-   "source": "Somali Human Rights Association (SOHRA)",
-   "url": "https://memorial.everycasualty.org/people/asha-hassan-warsame/",
-   "photo": null
-  },
-  {
-   "id": "eulices-perdomo-cerquera",
-   "name": "Eulices Perdomo Cerquera",
-   "date": "2024-01-02",
-   "place": "Puerto Guzmán, Putumayo",
-   "country": "Kolumbien",
-   "match": [
-    "colombia"
-   ],
-   "text": "Landarbeiter und Vater von vier Kindern, die er immer wieder ermutigte, zu lernen. Er starb durch eine Landmine, als er auf dem Hof seiner Familie arbeitete.",
-   "source": "Campaña Colombiana Contra Minas",
-   "url": "https://memorial.everycasualty.org/people/eulices-perdomo-cerquera/",
-   "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/07/Eulices-Perdomo-Cerquera-300x278.jpg",
-   "photoPos": "50% 30%"
-  },
-  {
-   "id": "jean-woody-vilmont",
-   "name": "Jean Woody Vilmont",
-   "date": "2024-01-05",
-   "place": "Delmas, Port-au-Prince",
-   "country": "Haiti",
-   "match": [
-    "haiti"
-   ],
-   "text": "Er arbeitete bei der Kriminalpolizei in der Abteilung für Finanz- und Wirtschaftsdelikte. Am Abend des 5. Januar wurde er in Delmas erschossen.",
-   "source": "Défenseurs Plus, mit Recherche von ECC",
-   "url": "https://memorial.everycasualty.org/people/jean-woody-vilmont/",
-   "photo": null
-  },
-  {
-   "id": "aninyasi-abule",
-   "name": "Aninyasi Abule",
-   "age": 44,
-   "date": "2024-02-16",
-   "place": "Zigbi, Haut-Uele",
-   "country": "DR Kongo",
-   "match": [
-    "dr congo",
-    "democratic republic of congo"
-   ],
-   "text": "Markthändler aus Isiro, der mit Fischern und Jägern handelte. Bei einem Überfall auf ihr Lager in Zigbi wurde er schwer verletzt. Seine Begleiter brachten ihn zur Bestattung nach Isiro zurück.",
-   "source": "Crisis Tracker",
-   "url": "https://memorial.everycasualty.org/people/aninyasi-abule/",
-   "photo": null
-  },
-  {
-   "id": "damte-asegidew",
-   "name": "Damte Asegidew",
-   "nameLocal": "ዳምጤ አሰግደው",
-   "age": 40,
-   "date": "2024-02-22",
-   "place": "Yenagnet Kebele, Amhara",
-   "country": "Äthiopien",
-   "match": [
-    "ethiopia"
-   ],
-   "text": "Bauer, Vater von vier Kindern und in seiner Gemeinde hoch geachtet. Er wurde erschossen, als er mit Nachbarn an einem Saal für seine Kirche baute.",
-   "source": "Amhara Association of America",
-   "url": "https://memorial.everycasualty.org/people/damte-asegidew/",
-   "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Damte-Asegidew-271x300.jpg",
-   "photoPos": "50% 25%"
-  },
-  {
-   "id": "arifa-haydar-jammo",
-   "name": "Arifa Haydar Jammo",
-   "nameLocal": "عريفة حيدر جمو",
-   "age": 70,
-   "date": "2024-03-09",
-   "place": "Kabashin, Aleppo",
-   "country": "Syrien",
-   "match": [
-    "syria"
-   ],
-   "text": "Sie lebte im Dorf Kabashin. Ein Geschoss traf den Bus, mit dem sie das Dorf verlassen wollte. Sechs weitere Menschen wurden verletzt, drei davon Kinder.",
-   "source": "Syrian Network for Human Rights (SNHR)",
-   "url": "https://memorial.everycasualty.org/people/arifa-haydar-jammo/",
-   "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Arifa-Haydar-Jammo.jpg",
-   "photoPos": "44% 9%",
-   "photoZoom": 2.0
-  },
-  {
-   "id": "musa-mohamed-musa",
-   "name": "Musa Mohamed Musa",
-   "nameLocal": "موسى محمد موسى",
-   "age": 49,
-   "date": "2024-03-14",
-   "place": "Al-Hadra, Südkordofan",
-   "country": "Sudan",
-   "match": [
-    "sudan"
-   ],
-   "text": "Lehrer, der fest an die Kraft der Bildung glaubte. Er starb zusammen mit einer weiteren Lehrkraft und elf Schülerinnen und Schülern, als ihre Schule bombardiert wurde.",
-   "source": "Darfur Network for Human Rights (DNHR), mit Recherche von ECC",
-   "url": "https://memorial.everycasualty.org/people/musa-mohamed-musa/",
-   "photo": null
-  },
-  {
-   "id": "kyaw-gyi",
-   "name": "Kyaw Gyi",
-   "nameLocal": "ကျော်ကြီး",
-   "age": 31,
-   "date": "2024-03-20",
-   "place": "Toungoo, Karen-Staat",
-   "country": "Myanmar",
-   "match": [
-    "myanmar"
-   ],
-   "text": "Das jüngste von vier Kindern aus Bago. Als Freiwilliger half er Kindern in Konfliktgebieten. Sein Team erinnert sich an ihn als den, der alle zum Lachen brachte.",
-   "source": "Free Burma Rangers",
-   "url": "https://memorial.everycasualty.org/people/kyaw-gyi/",
-   "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Kyaw-Gyi-203x300.jpg",
-   "photoPos": "50% 25%"
-  }
- ]
+  "info": "Kuratierte Geschichten aus Memorial (memorial.everycasualty.org), Every Casualty Counts und Casualty Recorders Network. Texte sind eigene Kurzfassungen, die vollständige Geschichte liegt unter url. photo: Bild-URL von Memorial (wird von dort geladen) oder nach Freigabe eine lokale Kopie in stories/photos/. photoPos: Bildausschnitt im Kreis (CSS object-position), photoZoom: optionaler Zoom auf diesen Punkt (z. B. 2 bei Ganzkörperfotos). Leeres photo = Kreis mit Punkt. match = Ländernamen, mit denen der Punkt in der passenden Wolke gesucht wird (UCDP- und ACLED-Schreibweisen).",
+  "stories": [
+    {
+      "id": "volodymyr-prenko",
+      "name": "Volodymyr Prenko",
+      "nameLocal": "Володимир Пренко",
+      "age": 49,
+      "date": "2024-01-07",
+      "place": "Kyjiw",
+      "country": "Ukraine",
+      "match": [
+        "ukraine"
+      ],
+      "text": "Fahrer und leidenschaftlicher Autoschrauber. Nach einem Angriff auf Kyjiw brachte er seine Frau, seine Schwiegermutter und seinen Sohn aus dem brennenden Haus in Sicherheit. Er starb fünf Tage später an seinen Verletzungen.",
+      "source": "Ukraine Memorial Platform",
+      "url": "https://memorial.everycasualty.org/people/volodymyr-prenko/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Volodymyr-Prenko.jpg",
+      "photoPos": "50% 25%"
+    },
+    {
+      "id": "oleksii-halonka",
+      "name": "Oleksii Halonka",
+      "nameLocal": "Олексій Галонка",
+      "age": 72,
+      "date": "2025-01-03",
+      "place": "Tschernihiw",
+      "country": "Ukraine",
+      "match": [
+        "ukraine"
+      ],
+      "text": "Philologe und Dozent, der bis zuletzt unterrichtete und an einer Schule ein Theater gründete. Nachdem sein Haus 2022 abgebrannt war, blieb er und richtete sich eine Sommerküche ein. Er starb in seinem Hof.",
+      "source": "Ukraine Memorial Platform",
+      "url": "https://memorial.everycasualty.org/people/oleksii-halonka/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0103-UMP-Oleksii-Halonka-576x1024.jpg",
+      "photoPos": "51% 13%",
+      "photoZoom": 2.4
+    },
+    {
+      "id": "ramzi-abu-sahloul",
+      "name": "Ramzi Abu Sahloul",
+      "nameLocal": "رمزي أبو سحلول",
+      "age": 51,
+      "date": "2024-01-22",
+      "place": "Al-Mawasi, Khan Younis",
+      "country": "Palästina",
+      "match": [
+        "palästinensische gebiete",
+        "palestin"
+      ],
+      "text": "Kleiderhändler und Familienvater. Mit seiner Familie nahm er rund 300 Vertriebene in seinen Häusern auf. Er wurde erschossen, als er unter einer weißen Fahne zu seiner Mutter und seinem Bruder gelangen wollte.",
+      "source": "We Are Not Numbers, mit Recherche von ECC",
+      "url": "https://memorial.everycasualty.org/people/ramzi-abu-sahloul/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Ramzi-Abu-Sahloul-e1759928951666-243x300.jpg",
+      "photoPos": "52% 20%",
+      "photoZoom": 1.5
+    },
+    {
+      "id": "asha-hassan-warsame",
+      "name": "Asha Hassan Warsame",
+      "nameLocal": "Caasha Xasan Warsame",
+      "age": 28,
+      "date": "2024-01-10",
+      "place": "Afgoye",
+      "country": "Somalia",
+      "match": [
+        "somalia"
+      ],
+      "text": "Sie verkaufte Obst und Gemüse auf dem Markt von Afgoye und ernährte damit ihre fünfköpfige Familie. Sie starb bei einem Anschlag auf diesen Markt, während sie wie jeden Tag arbeitete.",
+      "source": "Somali Human Rights Association (SOHRA)",
+      "url": "https://memorial.everycasualty.org/people/asha-hassan-warsame/",
+      "photo": null
+    },
+    {
+      "id": "eulices-perdomo-cerquera",
+      "name": "Eulices Perdomo Cerquera",
+      "date": "2024-01-02",
+      "place": "Puerto Guzmán, Putumayo",
+      "country": "Kolumbien",
+      "match": [
+        "colombia"
+      ],
+      "text": "Landarbeiter und Vater von vier Kindern, die er immer wieder ermutigte, zu lernen. Er starb durch eine Landmine, als er auf dem Hof seiner Familie arbeitete.",
+      "source": "Campaña Colombiana Contra Minas",
+      "url": "https://memorial.everycasualty.org/people/eulices-perdomo-cerquera/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/07/Eulices-Perdomo-Cerquera-300x278.jpg",
+      "photoPos": "50% 30%"
+    },
+    {
+      "id": "jean-woody-vilmont",
+      "name": "Jean Woody Vilmont",
+      "date": "2024-01-05",
+      "place": "Delmas, Port-au-Prince",
+      "country": "Haiti",
+      "match": [
+        "haiti"
+      ],
+      "text": "Er arbeitete bei der Kriminalpolizei in der Abteilung für Finanz- und Wirtschaftsdelikte. Am Abend des 5. Januar wurde er in Delmas erschossen.",
+      "source": "Défenseurs Plus, mit Recherche von ECC",
+      "url": "https://memorial.everycasualty.org/people/jean-woody-vilmont/",
+      "photo": null
+    },
+    {
+      "id": "aninyasi-abule",
+      "name": "Aninyasi Abule",
+      "age": 44,
+      "date": "2024-02-16",
+      "place": "Zigbi, Haut-Uele",
+      "country": "DR Kongo",
+      "match": [
+        "dr congo",
+        "democratic republic of congo"
+      ],
+      "text": "Markthändler aus Isiro, der mit Fischern und Jägern handelte. Bei einem Überfall auf ihr Lager in Zigbi wurde er schwer verletzt. Seine Begleiter brachten ihn zur Bestattung nach Isiro zurück.",
+      "source": "Crisis Tracker",
+      "url": "https://memorial.everycasualty.org/people/aninyasi-abule/",
+      "photo": null
+    },
+    {
+      "id": "damte-asegidew",
+      "name": "Damte Asegidew",
+      "nameLocal": "ዳምጤ አሰግደው",
+      "age": 40,
+      "date": "2024-02-22",
+      "place": "Yenagnet Kebele, Amhara",
+      "country": "Äthiopien",
+      "match": [
+        "ethiopia"
+      ],
+      "text": "Bauer, Vater von vier Kindern und in seiner Gemeinde hoch geachtet. Er wurde erschossen, als er mit Nachbarn an einem Saal für seine Kirche baute.",
+      "source": "Amhara Association of America",
+      "url": "https://memorial.everycasualty.org/people/damte-asegidew/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Damte-Asegidew-271x300.jpg",
+      "photoPos": "50% 25%"
+    },
+    {
+      "id": "arifa-haydar-jammo",
+      "name": "Arifa Haydar Jammo",
+      "nameLocal": "عريفة حيدر جمو",
+      "age": 70,
+      "date": "2024-03-09",
+      "place": "Kabashin, Aleppo",
+      "country": "Syrien",
+      "match": [
+        "syria"
+      ],
+      "text": "Sie lebte im Dorf Kabashin. Ein Geschoss traf den Bus, mit dem sie das Dorf verlassen wollte. Sechs weitere Menschen wurden verletzt, drei davon Kinder.",
+      "source": "Syrian Network for Human Rights (SNHR)",
+      "url": "https://memorial.everycasualty.org/people/arifa-haydar-jammo/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Arifa-Haydar-Jammo.jpg",
+      "photoPos": "44% 9%",
+      "photoZoom": 2.0
+    },
+    {
+      "id": "musa-mohamed-musa",
+      "name": "Musa Mohamed Musa",
+      "nameLocal": "موسى محمد موسى",
+      "age": 49,
+      "date": "2024-03-14",
+      "place": "Al-Hadra, Südkordofan",
+      "country": "Sudan",
+      "match": [
+        "sudan"
+      ],
+      "text": "Lehrer, der fest an die Kraft der Bildung glaubte. Er starb zusammen mit einer weiteren Lehrkraft und elf Schülerinnen und Schülern, als ihre Schule bombardiert wurde.",
+      "source": "Darfur Network for Human Rights (DNHR), mit Recherche von ECC",
+      "url": "https://memorial.everycasualty.org/people/musa-mohamed-musa/",
+      "photo": null
+    },
+    {
+      "id": "kyaw-gyi",
+      "name": "Kyaw Gyi",
+      "nameLocal": "ကျော်ကြီး",
+      "age": 31,
+      "date": "2024-03-20",
+      "place": "Toungoo, Karen-Staat",
+      "country": "Myanmar",
+      "match": [
+        "myanmar"
+      ],
+      "text": "Das jüngste von vier Kindern aus Bago. Als Freiwilliger half er Kindern in Konfliktgebieten. Sein Team erinnert sich an ihn als den, der alle zum Lachen brachte.",
+      "source": "Free Burma Rangers",
+      "url": "https://memorial.everycasualty.org/people/kyaw-gyi/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Kyaw-Gyi-203x300.jpg",
+      "photoPos": "50% 25%"
+    }
+  ]
 }

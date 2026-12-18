@@ -277,7 +277,7 @@ async function boot(){
     controls.autoRotate=false;controls.autoRotateSpeed=0;
     controls.addEventListener('start',()=>{controls.autoRotate=false;$('gl').classList.add('drag')});
     controls.addEventListener('end',()=>$('gl').classList.remove('drag'));
-    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85),sHover:T.uniform(-1),sOpen:T.uniform(-1),sShow:T.uniform(0),hScale:T.uniform(2.4),motion:T.uniform(reduce?0:1),glow:T.uniform(1)});
+    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85),sHover:T.uniform(-1),sOpen:T.uniform(-1),sShow:T.uniform(0),hScale:T.uniform(2.4),pxw:T.uniform(.001),motion:T.uniform(reduce?0:1),glow:T.uniform(1)});
     // Schärfentiefe: wird stärker, je näher die Kamera an einen Punkt heranzoomt
     try{
       const{dof}=await import('three/addons/tsl/display/DepthOfFieldNode.js');
@@ -309,7 +309,9 @@ function makeMaterial(posAttr,tAttr){
   const disc=new THREE.SpriteNodeMaterial();
   disc.transparent=false;disc.depthWrite=true;disc.alphaTest=.5;
   disc.positionNode=pos;
-  disc.scaleNode=float(SIZE).mul(appear).mul(isH.select(U.hScale,float(1)));
+  // Mindestgröße ca. 1,6 px, damit Punkte auch aus großer Entfernung sichtbar bleiben
+  const minS=dist.mul(U.pxw).mul(1.6);
+  disc.scaleNode=float(SIZE).max(minS).mul(appear).mul(isH.select(U.hScale,float(1)));
   disc.colorNode=Fn(()=>{
     const k=isH.select(float(1),mix(float(.012),float(1),fade.mul(fade).mul(fade)).mul(float(1).sub(U.dim.mul(.75))).mul(U.bright));
     return vec4(vec3(k),1);
@@ -318,7 +320,7 @@ function makeMaterial(posAttr,tAttr){
   const halo=new THREE.SpriteNodeMaterial();
   halo.transparent=true;halo.depthWrite=false;halo.blending=THREE.AdditiveBlending;
   halo.positionNode=pos;
-  halo.scaleNode=float(SIZE*1.9).mul(appear).mul(isH.select(U.hScale,float(1)));
+  halo.scaleNode=float(SIZE*1.9).max(minS.mul(1.9)).mul(appear).mul(isH.select(U.hScale,float(1)));
   halo.colorNode=vec3(1,1,1);
   halo.opacityNode=float(1).sub(smoothstep(.5,1,r)).pow(2).mul(isH.select(float(.35),fade.mul(fade).mul(fade).mul(.06).mul(float(1).sub(U.dim.mul(.75)))));
   return[disc,halo];
@@ -364,7 +366,7 @@ function show(m){
   ui.tag.hidden=!m.test;
   countUp(m.total);
   if(m.test){ui.what.textContent='Platzhalter in '+m.cl.names.length+' Wolken';ui.src.textContent='Lade einen Datensatz von UCDP oder ACLED, um reale Einträge zu zeigen.'}
-  else{ui.what.textContent=m.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte';ui.src.textContent=m.label+' · '+(m.y0===m.y1?m.y0:m.y0+'–'+m.y1)+' · '+nf(m.events)+' Ereignisse · '+nf(m.cl.names.length)+' '+(/^ACLED/.test(m.label)?'Länder':'Konflikte')+(m.updated?' · Stand '+new Date(m.updated).toLocaleDateString('de-AT'):'')}
+  else{ui.what.textContent=m.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte';ui.src.textContent=m.label+' · '+(m.y0===m.y1?m.y0:m.y0+'–'+m.y1)+' · '+nf(m.events)+' Ereignisse · '+nf(m.cl.names.length)+' '+(m.cl.names.length===1?'Land':'Länder')+(m.updated?' · Stand '+new Date(m.updated).toLocaleDateString('de-AT'):'')}
 }
 function buildLabels(m){
   ui.labels.replaceChildren();labs=[];
@@ -421,7 +423,7 @@ function fillCard(i){
   else{
     const e=D.idx[i],n=D.counts[e];
     h.textContent=fmtDate(D.dates[e]);
-    p.textContent=[D.pls[e],D.cos[e]].filter(Boolean).join(' · ')||'Ort unbekannt';
+    p.textContent=[D.pls[e],D.cl.names[clusterOf(i)]].filter(Boolean).join(' · ')||'Ort unbekannt';
     if(D.cfs[e])rows.push(['Konflikt',D.cfs[e]]);
     rows.push(D.per?['Opfer',nf(n)+' zivile Todesopfer bei diesem Ereignis']:['Opfer',n>1?nf(i-D.starts[e]+1)+' von '+nf(n)+' zivilen Todesopfern dieses Ereignisses':'1 ziviles Todesopfer']);
     rows.push(['Quelle',D.srcs[e]]);
@@ -468,7 +470,8 @@ function placeStories(){
     // passendes Ereignis: gleiches Land, Datum möglichst nah
     if(!D.test&&D.cos){
       const want=(s.match&&s.match.length?s.match:[s.country||'']).map(x=>String(x).toLowerCase()).filter(Boolean),sd=Date.parse(s.date)||0;let bd=Infinity;
-      for(let e=0;e<D.events;e++){const c=String(D.cos[e]||'').toLowerCase();if(!want.some(w=>c.includes(w)))continue;
+      const ecl=new Array(D.events);for(let e=0;e<D.events;e++)ecl[e]=(String(D.cos[e]||'')+' | '+D.cl.names[clusterOf(D.starts[e])]).toLowerCase();
+      for(let e=0;e<D.events;e++){const c=ecl[e];if(!want.some(w=>c.includes(w)))continue;
         const i=D.starts[e];if(used.has(i))continue;const dd=Math.abs((Date.parse(D.dates[e])||0)-sd);if(dd<bd){bd=dd;best=i}}
     }
     // sonst (Testmodus): eine Wolke reihum, Punkt im vorderen Bereich
@@ -551,6 +554,7 @@ function frame(){
     controls.update();
   }
   camera.updateMatrixWorld();
+  if(U.pxw)U.pxw.value=2*Math.tan(camera.fov*Math.PI/360)/innerHeight;
   if(D&&U.sShow)U.sShow.value=Math.min(1,Math.max(0,(U.reveal.value-.7)/.3));
   if(SP&&!fly){const hs=mouse?storyAt(mouse.x,mouse.y):-1;
     if(hs!==hoverStory){hoverStory=hs;U.sHover.value=hs;if(hs>=0&&openS<0){storyTip(hs);hovered=-1}else if(openS<0&&pinned<0)ui.card.classList.remove('on')}
