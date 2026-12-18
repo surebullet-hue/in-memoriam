@@ -35,7 +35,7 @@ Unter Settings → Secrets and variables → Actions → Tab **Variables**:
 
 | Variable | Wirkung | Beispiel |
 |---|---|---|
-| `FROM_YEAR` | nur Ereignisse ab diesem Jahr | `2010` |
+| `FROM_YEAR` | nur Ereignisse ab diesem Jahr (Standard 2020, alle Jahre: `1989`) | `2010` |
 | `CAP` | Höchstzahl Punkte (älteste fallen weg) | `1500000` |
 | `UCDP_GED_VERSION` | feste GED-Version statt automatischer Erkennung | `25.1` |
 

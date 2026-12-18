@@ -20,10 +20,10 @@ function mapper(h){
   const k=h.map(x=>String(x==null?'':x).replace(/^\uFEFF/,'').trim().toLowerCase());
   const ix=n=>k.indexOf(n);
   if(ix('deaths_civilians')>=0){
-    const c={id:ix('id'),d:ix('date_start'),y:ix('year'),co:ix('country'),cn:ix('conflict_name'),dy:ix('dyad_name'),pl:ix('where_coordinates'),a1:ix('adm_1'),n:ix('deaths_civilians'),la:ix('latitude'),lo:ix('longitude'),pr:ix('where_prec')};
+    const c={id:ix('id'),d:ix('date_start'),de:ix('date_end'),y:ix('year'),co:ix('country'),cn:ix('conflict_name'),dy:ix('dyad_name'),pl:ix('where_coordinates'),a1:ix('adm_1'),n:ix('deaths_civilians'),la:ix('latitude'),lo:ix('longitude'),pr:ix('where_prec')};
     const PU=[0,0,.1,.3,.5,.7,1,1];
     return{label:'UCDP GED',map:r=>{const n=Math.round(+r[c.n]||0);if(n<=0)return null;const pl=r[c.pl]||'',a=r[c.a1]||'',cf=r[c.cn]||r[c.dy]||'';
-      return{id:r[c.id]||'',date:iso(r[c.d])||iso(r[c.y]),co:r[c.co]||'',pl:a&&pl.indexOf(a)<0?(pl?pl+', '+a:a):pl,cf,key:landKey(r[c.co],a),src:'UCDP GED',n,lat:parseFloat(r[c.la]),lon:parseFloat(r[c.lo]),pf:PU[+r[c.pr]|0]??.5}}};
+      return{id:r[c.id]||'',date:iso(r[c.d])||iso(r[c.y]),d1:c.de>=0?iso(r[c.de]):'',co:r[c.co]||'',pl:a&&pl.indexOf(a)<0?(pl?pl+', '+a:a):pl,cf,key:landKey(r[c.co],a),src:'UCDP GED',n,lat:parseFloat(r[c.la]),lon:parseFloat(r[c.lo]),pf:PU[+r[c.pr]|0]??.5}}};
   }
   if(ix('fatalities')>=0&&(ix('event_id_cnty')>=0||ix('event_type')>=0)){
     const c={id:ix('event_id_cnty'),d:ix('event_date'),y:ix('year'),co:ix('country'),pl:ix('location'),a1:ix('admin1'),et:ix('event_type'),se:ix('sub_event_type'),ct:ix('civilian_targeting'),s:ix('source'),n:ix('fatalities'),la:ix('latitude'),lo:ix('longitude'),pr:ix('geo_precision')};
@@ -78,7 +78,7 @@ function gauss(rnd){return Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(6.2832*r
 function pct(a,p){if(!a.length)return 0;const b=Float64Array.from(a).sort();return b[Math.min(b.length-1,Math.max(0,Math.floor(p*(b.length-1))))]}
 function placeCluster(evs,per,n,rnd){
   // Form aus den Orten der Ereignisse, Tiefe aus der Zeit (jüngste vorne), Opfer eines Ereignisses als Klumpen
-  const E=evs.length,gx=new Float32Array(E),gy=new Float32Array(E),tt=new Float32Array(E);
+  const E=evs.length,gx=new Float32Array(E),gy=new Float32Array(E),tt=new Float32Array(E),te=new Float32Array(E);
   const xs=[],ys=[];let lat0=0,lon0=0,cntg=0;
   for(const e of evs)if(isFinite(e.lat)&&isFinite(e.lon)){lat0+=e.lat;lon0+=e.lon;cntg++}
   if(cntg){lat0/=cntg;lon0/=cntg}
@@ -91,6 +91,8 @@ function placeCluster(evs,per,n,rnd){
     if(isFinite(e.lat)&&isFinite(e.lon)){gx[i]=comp(((e.lon-lon0)*cl-mx)/sc);gy[i]=comp((e.lat-lat0-my)/sc)}
     else{gx[i]=gauss(rnd)*.4;gy[i]=gauss(rnd)*.4}
     const d=dayNum(e.date);tt[i]=isFinite(d)&&d1>d0?(d-d0)/(d1-d0):.5;
+    // zusammengefasste Ereignisse (Start bis Ende über Wochen/Monate): Opfer über diesen Zeitraum in die Tiefe verteilen statt als Kugel
+    const de=e.d1?dayNum(e.d1):NaN;te[i]=isFinite(de)&&de>d&&d1>d0?Math.min(1,(de-d0)/(d1-d0)):tt[i];
   });
   const R0=Math.cbrt(n/4.18879)*SPACE*1.15+.8,Dp=R0*.8;
   const HS=1<<Math.max(10,Math.ceil(Math.log2(n*2))),mask=HS-1,head=new Int32Array(HS).fill(-1),next=new Int32Array(n),Q=new Float32Array(n*3);
@@ -98,15 +100,21 @@ function placeCluster(evs,per,n,rnd){
   const free=(x,y,z)=>{const ix=Math.floor(x/cs),iy=Math.floor(y/cs),iz=Math.floor(z/cs);
     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++){for(let j=head[hc(ix+a,iy+b,iz+c)];j>=0;j=next[j]){const dx=Q[j*3]-x,dy=Q[j*3+1]-y,dz=Q[j*3+2]-z;if(dx*dx+dy*dy+dz*dz<D2)return false}}
     return true};
+  // Mittelpunkte aller Ereignisse: große, ungenau verortete Ereignisse verteilen ihre Opfer über die Form der Wolke
+  const GX=new Float32Array(E),GY=new Float32Array(E);for(let i=0;i<E;i++){GX[i]=gx[i]*R0;GY[i]=gy[i]*R0}
   let k=0;
   for(let i=0;i<E;i++){
-    const e=evs[i],reps=per?1:e.n,sp=(e.pf||0)*R0*.14;
-    const cx=gx[i]*R0+gauss(rnd)*sp,cy=gy[i]*R0+gauss(rnd)*sp,cz=(tt[i]-.5)*Dp+gauss(rnd)*(sp*.5+R0*.02);
-    let r=DG*1.1,fails=0;
+    const e=evs[i],reps=per?1:e.n,sp=(e.pf||0)*R0*.14,big=reps>40&&E>1,mixMax=Math.min(1,(e.pf||0)+.25);
+    const cx=gx[i]*R0+gauss(rnd)*sp,cy=gy[i]*R0+gauss(rnd)*sp,cz0=(tt[i]-.5)*Dp+gauss(rnd)*(sp*.5+R0*.02),span=(te[i]-tt[i])*Dp;
+    let r=DG*1.1,fails=0,cz=cz0;
     for(let q=0;q<reps;q++){
+      let px=cx,py=cy;
+      if(big){const j=Math.floor(rnd()*E),w=mixMax*Math.sqrt(rnd());px=cx+(GX[j]-cx)*w;py=cy+(GY[j]-cy)*w;r=DG*1.1;fails=0}
+      if(span>DG){cz=cz0+span*rnd();if(!big)r=Math.max(DG*1.1,r*.8)}
+      if(big)cz+=gauss(rnd)*(R0*.05+DG*2);
       for(;;){
         const u=rnd()*2-1,ph=rnd()*6.283,sq=Math.sqrt(1-u*u),rr=r*Math.cbrt(rnd());
-        const x=cx+rr*sq*Math.cos(ph),y=cy+rr*u,z=cz+rr*sq*Math.sin(ph);
+        const x=px+rr*sq*Math.cos(ph),y=py+rr*u,z=cz+rr*sq*Math.sin(ph);
         if(free(x,y,z)){Q[k*3]=x;Q[k*3+1]=y;Q[k*3+2]=z;const h=hc(Math.floor(x/cs),Math.floor(y/cs),Math.floor(z/cs));next[k]=head[h];head[h]=k;k++;break}
         if(++fails%3===0)r*=1.12;
       }

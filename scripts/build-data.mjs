@@ -17,7 +17,7 @@
  *
  * Optionen (Argument oder Umgebungsvariable):
  *   --out <dir>            OUT_DIR            Zielordner (Standard: data)
- *   --from <jahr>          FROM_YEAR          erstes Jahr (Standard: alle)
+ *   --from <jahr>          FROM_YEAR          erstes Jahr (Standard: 2020, alle: 1989)
  *   --to <jahr>            TO_YEAR            letztes Jahr
  *   --mode victim|event    MODE               1 Punkt = 1 Opfer (Standard) oder 1 Ereignis
  *   --cap <zahl>           CAP                Höchstzahl Punkte (Standard 2 000 000, älteste fallen weg)
@@ -40,7 +40,8 @@ globalThis.__report = (m) => { if (m.type === 'phase') log(m.text); };
 const args = process.argv.slice(2);
 const arg = (k, env, def) => { const i = args.indexOf('--' + k); if (i >= 0) return args[i + 1]; return process.env[env] ?? def; };
 const OUT = arg('out', 'OUT_DIR', 'data');
-const FROM = +arg('from', 'FROM_YEAR', 0) || 0;
+// Standard ab 2020 (zeitgenössische Konflikte); für alle Jahre FROM_YEAR=1989 setzen
+const FROM = +arg('from', 'FROM_YEAR', 0) || 2020;
 const TO = +arg('to', 'TO_YEAR', 0) || 0;
 const MODE = arg('mode', 'MODE', 'victim');
 const CAP = +arg('cap', 'CAP', 2000000) || 2000000;
