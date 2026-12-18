@@ -493,8 +493,10 @@ function placeStories(){
   m.scaleNode=float(.032).mul(isO.select(float(1.9),isH.select(float(1.3),pulse.mul(grow)))).mul(U.sShow);
   m.colorNode=vec3(1,1,1);
   const r=uv().mul(2).sub(1).length();
-  const ring=smoothstep(.885,.91,r).mul(float(1).sub(smoothstep(.93,.955,r)));
-  const k=U.sOpen.lessThan(0).select(isH.select(float(1),fa.mul(.55).add(.3)),isO.select(float(1),float(.12)));
+  // Ringstärke wächst mit dem Fokus: vorne kräftig, hinten fein
+  const inner=fa.mul(-.1).add(.86);
+  const ring=smoothstep(inner.sub(.025),inner,r).mul(float(1).sub(smoothstep(.935,.96,r)));
+  const k=U.sOpen.lessThan(0).select(isH.select(float(1),fa.mul(.65).add(.35)),isO.select(float(1),float(.12)));
   m.opacityNode=ring.mul(k);
   storyMat=m;storyMarks=new THREE.Sprite(m);storyMarks.count=n;storyMarks.frustumCulled=false;storyMarks.renderOrder=5;
   scene.add(storyMarks);$('s-hint').hidden=false;
