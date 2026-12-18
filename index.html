@@ -581,8 +581,9 @@ function frame(){
     v3??=new THREE.Vector3();const near=U.near.value,far=U.far.value,rad=Math.min(innerWidth,innerHeight)*.5,A=storyF.array;
     for(let k=0;k<SP.length;k++){const i=SP[k];v3.set(D.P[i*3],D.P[i*3+1],D.P[i*3+2]);
       const dist=v3.distanceTo(camera.position);v3.project(camera);let t=0;
-      if(v3.z<1){const dc=Math.hypot(v3.x*innerWidth/2,v3.y*innerHeight/2)/rad,c=Math.min(1,Math.max(0,(.7-dc)/.5)),front=Math.max(0,1-Math.max(0,(dist-near)/(far-near)));
-        t=c*c*(3-2*c)*(.45+.55*front);t=Math.min(1,t*1.6)}
+      if(v3.z<1){const dc=Math.hypot(v3.x*innerWidth/2,v3.y*innerHeight/2)/rad,c=Math.min(1,Math.max(0,(.7-dc)/.5)),cdist=camera.position.distanceTo(controls.target),
+          rel=Math.min(1,Math.max(0,(cdist+D.R*.7-dist)/(D.R*1.4)));// 1 = vorderer Rand der Galaxie, .5 = Mitte, 0 = ganz hinten
+        t=Math.min(1,c*c*(3-2*c)*(.12+.88*rel*rel)*1.35)}
       A[k]+=(t-A[k])*.07}
     storyF.needsUpdate=true;
   }
