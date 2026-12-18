@@ -32,7 +32,7 @@ a{color:var(--w)}
 #gl.drag{cursor:grabbing}#gl.hit{cursor:pointer}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 60% at 50% 50%,transparent 12%,rgba(5,5,5,.45) 38%,rgba(5,5,5,.82) 62%,rgba(5,5,5,.97) 82%,#050505 100%)}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.lab{position:absolute;left:0;top:0;text-align:center;font-size:14px;line-height:1.35;letter-spacing:.01em;color:var(--w2);text-shadow:0 0 12px rgba(0,0,0,.9);white-space:nowrap;opacity:0;transition:opacity .4s}
+.lab{position:absolute;left:0;top:0;will-change:opacity,transform;text-align:center;font-size:14px;line-height:1.35;letter-spacing:.01em;color:var(--w2);text-shadow:0 0 12px rgba(0,0,0,.9);white-space:nowrap;opacity:0}
 .lab b{display:block;font-size:17px;font-weight:500;color:var(--w)}
 header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 40px;pointer-events:none}
 header>*{pointer-events:auto}
@@ -371,12 +371,11 @@ function show(m){
 function buildLabels(m){
   ui.labels.replaceChildren();labs=[];
   const n=m.cl.names.length;
-  for(let c=0;c<Math.min(14,n);c++){
-    if(m.cl.counts[c]<m.total*.004&&c>2)break;
+  for(let c=0;c<n;c++){
     const el=document.createElement('div');el.className='lab';
     const b=document.createElement('b');b.textContent=m.cl.names[c];
     const s=document.createElement('span');s.textContent=nf(m.cl.counts[c]);
-    el.append(b,s);ui.labels.append(el);labs.push({el,c});
+    el.append(b,s);ui.labels.append(el);labs.push({el,c,o:0});
   }
 }
 let cuT=0;
@@ -574,17 +573,29 @@ function frame(){
   U.hover.value=sel;U.dim.value+=((pinned>=0||openS>=0?1:0)-U.dim.value)*.08;
   if(D&&labs.length){
     v3??=new THREE.Vector3();
-    const near=U.near.value,far=U.far.value,show=U.reveal.value>.6,placed=[];
-    for(const L of labs){const c=L.c,r=D.cl.rs[c];
-      v3.set(D.cl.cen[c*3],D.cl.cen[c*3+1]+r*1.08,D.cl.cen[c*3+2]);
-      const dist=v3.distanceTo(camera.position);v3.project(camera);
+    // Fokus: nur die Wolke(n) nahe der Bildmitte und vorne werden sanft beschriftet
+    const near=U.near.value,far=U.far.value,show=U.reveal.value>.6&&openS<0,cx=innerWidth/2,cy=innerHeight/2,rad=Math.min(innerWidth,innerHeight)*.5;
+    let b1=-1,s1=0,b2=-1,s2=0;
+    for(const L of labs){const c=L.c;
+      v3.set(D.cl.cen[c*3],D.cl.cen[c*3+1],D.cl.cen[c*3+2]);
+      const dist=v3.distanceTo(camera.position);v3.project(camera);L.sc=0;
+      if(!show||v3.z>=1)continue;
+      const dx=((v3.x+1)/2*innerWidth-cx)/rad,dy=((1-v3.y)/2*innerHeight-cy)/rad,dc=Math.hypot(dx,dy);
+      const center=Math.max(0,1-dc/.55),front=Math.max(0,1-Math.max(0,(dist-near)/(far-near)));
+      const sc=center*center*(3-2*center)*(.25+.75*front);L.sc=sc;
+      if(sc>s1){b2=b1;s2=s1;b1=c;s1=sc}else if(sc>s2){b2=c;s2=sc}}
+    const placed=[];
+    for(const L of labs){const c=L.c;
+      let t=0;if(c===b1)t=Math.min(1,s1*1.6);else if(c===b2&&s2>s1*.6)t=Math.min(1,s2*1.6)*.7;
+      if(pinned>=0)t*=.3;
+      L.o+=(t-L.o)*.06;
+      if(L.o<.005&&t===0){if(L.vis){L.el.style.opacity='0';L.vis=false}continue}
+      const r=D.cl.rs[c];v3.set(D.cl.cen[c*3],D.cl.cen[c*3+1]+r*1.08,D.cl.cen[c*3+2]);v3.project(camera);
       const sx=(v3.x+1)/2*innerWidth,sy=(1-v3.y)/2*innerHeight;
-      let vis=show&&v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;
-      if(vis&&placed.some(p=>Math.abs(p[0]-sx)<190&&Math.abs(p[1]-sy)<50))vis=false;
-      if(vis)placed.push([sx,sy]);
-      const f=Math.max(0,1-Math.max(0,(dist-near)/(far-near)));
-      L.el.style.opacity=vis?((.4+.6*f*f)*(pinned>=0?.3:1)).toFixed(2):'0';
-      if(vis)L.el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`;
+      if(v3.z>=1||(t>0&&placed.some(p=>Math.abs(p[0]-sx)<190&&Math.abs(p[1]-sy)<50))){L.o*=.9}
+      else if(t>0)placed.push([sx,sy]);
+      L.vis=true;L.el.style.opacity=L.o.toFixed(3);
+      L.el.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%)`;
     }
   }
   if(post&&D){
