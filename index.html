@@ -52,7 +52,7 @@ nav .link:hover{color:var(--w)}
   <div class="mark"><b>In Memoriam</b></div>
   <nav>
     <button class="link" data-open="about">Projekt</button>
-    <button class="link" data-open="data">Quellen</button>
+    <button class="link" data-open="src">Quellen</button>
   </nav>
 </header>
 
@@ -60,7 +60,8 @@ nav .link:hover{color:var(--w)}
 .foot{position:fixed;left:40px;right:40px;bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px;pointer-events:none}
 .count{font-weight:600;font-size:64px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .what{margin-top:10px;font-size:15px;color:var(--w2)}
-.src{margin-top:4px;font-size:13px;color:var(--w3)}
+.src{margin-top:4px;font-size:13px;color:var(--w3);display:none}
+.src.err{display:block}
 .tag{display:inline-block;margin-top:14px;padding:4px 12px;border:1px solid var(--w4);border-radius:999px;font-size:12px;color:var(--w2)}
 .side{text-align:right;font-size:13px;color:var(--w3);line-height:1.8}
 .side b{font-weight:500;color:var(--w2)}
@@ -79,15 +80,19 @@ nav .link:hover{color:var(--w)}
     <div><b>1 Punkt = 1 Mensch</b></div>
     <div>Ziehen zum Drehen · Scrollen zum Zoomen · Klick hält Auswahl</div>
     <div id="s-hint" hidden><span class="ring"></span>Dokumentierte Geschichte, zum Öffnen klicken</div>
-    <div id="status">–</div>
+    <div id="status" hidden>–</div>
   </div>
 </section>
 
 <style>
-.card{position:fixed;left:0;top:0;width:300px;padding:18px 20px;background:rgba(5,5,5,.86);border:1px solid var(--w4);border-radius:14px;pointer-events:none;opacity:0;transition:opacity .15s;backdrop-filter:blur(8px)}
+.card{position:fixed;left:0;top:0;width:340px;padding:20px 22px;background:rgba(5,5,5,.86);border:1px solid var(--w4);border-radius:14px;pointer-events:none;opacity:0;transition:opacity .15s;backdrop-filter:blur(8px)}
 .card.on{opacity:1}.card.pin{pointer-events:auto;border-color:var(--w)}
-.card h3{margin:0 0 2px;font-weight:500;font-size:17px;line-height:1.3}
-.card .pl{color:var(--w2);font-size:14px}
+.card .nm{margin:0 0 6px;font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+.card .nm:empty{display:none}
+.card h3{margin:0 0 4px;font-weight:500;font-size:21px;line-height:1.25}
+.card .co{font-size:18px;line-height:1.3;color:var(--w)}
+.card .co:empty{display:none}
+.card .pl{margin-top:2px;color:var(--w2);font-size:15px;line-height:1.4}
 .card dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
 .card dt{color:var(--w3)}.card dd{margin:0;color:var(--w2);overflow-wrap:anywhere}
 .card .x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:none;color:var(--w3);cursor:pointer;font-size:18px;display:none}
@@ -95,9 +100,10 @@ nav .link:hover{color:var(--w)}
 </style>
 <div class="card" id="card" role="status" aria-live="polite">
   <button class="x" id="cardx" aria-label="Auswahl schließen">×</button>
+  <div class="nm" id="c-n"></div>
   <h3 id="c-h"></h3>
+  <div class="co" id="c-c"></div>
   <div class="pl" id="c-p"></div>
-  <dl id="c-d"></dl>
 </div>
 
 <style>
@@ -186,13 +192,20 @@ body.storymode .foot,body.storymode #labels{opacity:0}
   <input type="range" id="t-n" min="10000" max="2000000" step="10000" value="250000" aria-label="Anzahl Platzhalter">
   <div class="row"><button class="btn" id="t-go">Testmodus starten</button><span class="muted" id="t-v">250 000</span></div>
 
-  <h4>Quellen</h4>
+</aside>
+
+<aside class="panel" id="p-src" aria-label="Quellen">
+  <button class="close" data-close aria-label="Schließen">×</button>
+  <h2>Quellen</h2>
+  <p id="src-now">Daten werden geladen …</p>
   <ul class="list">
     <li><b>UCDP GED</b>Uppsala Conflict Data Program, georeferenzierte Ereignisse mit Zahl der zivilen Todesopfer. <a href="https://ucdp.uu.se/downloads/">Downloads</a></li>
     <li><b>ACLED</b>Armed Conflict Location &amp; Event Data. Gezählt werden Ereignisse mit Gewalt gegen Zivilpersonen. Export nach Registrierung. <a href="https://acleddata.com/">acleddata.com</a></li>
     <li><b>Memorial</b>Every Casualty Counts und Casualty Recorders Network, Geschichten einzelner Menschen. <a href="https://memorial.everycasualty.org/">memorial.everycasualty.org</a></li>
     <li><b>Airwars</b>Einzelfälle aus Luftkriegen, teils mit Namen. Import folgt. <a href="https://airwars.org/">airwars.org</a></li>
   </ul>
+  <p class="muted" style="margin-top:20px">Gezählt werden zivile Todesopfer, wie die jeweilige Quelle sie erfasst. Die tatsächlichen Zahlen liegen oft höher.</p>
+  <div class="row"><button class="btn" data-open="data">Eigenen Datensatz ansehen</button></div>
 </aside>
 
 <aside class="panel" id="p-about" aria-label="Projekt">
@@ -226,7 +239,7 @@ const ui={count:$('count'),what:$('what'),src:$('src'),tag:$('tag'),status:$('st
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Panels ---------- */
-const panels={data:$('p-data'),about:$('p-about')};
+const panels={data:$('p-data'),about:$('p-about'),src:$('p-src')};
 const closeAll=()=>Object.values(panels).forEach(p=>p.classList.remove('open'));
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const p=panels[b.dataset.open];const was=p.classList.contains('open');closeAll();if(!was)p.classList.add('open')}));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
@@ -294,7 +307,7 @@ async function boot(){
     try{show(await loadPrepared())}
     catch(e){console.warn('Keine vorbereiteten Daten:',e.message);ui.what.textContent='Punkte werden angeordnet …';busy=true;worker.postMessage({type:'test',n:+$('t-n').value})}
   }catch(err){
-    console.error(err);ui.what.textContent='Dieser Browser kann die Darstellung nicht starten.';ui.src.textContent='Benötigt WebGPU oder WebGL 2, zum Beispiel in einem aktuellen Chrome, Edge oder Safari.';
+    console.error(err);ui.what.textContent='Dieser Browser kann die Darstellung nicht starten.';ui.src.classList.add('err');ui.src.textContent='Benötigt WebGPU oder WebGL 2, zum Beispiel in einem aktuellen Chrome, Edge oder Safari.';
   }
 }
 
@@ -366,8 +379,8 @@ function show(m){
   if(spin0===null&&!reduce){spin0=performance.now();controls.autoRotate=true}
   ui.tag.hidden=!m.test;
   countUp(m.total);
-  if(m.test){ui.what.textContent='Platzhalter in '+m.cl.names.length+' Wolken';ui.src.textContent='Lade einen Datensatz von UCDP oder ACLED, um reale Einträge zu zeigen.'}
-  else{ui.what.textContent=m.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte';ui.src.textContent=m.label+' · '+(m.y0===m.y1?m.y0:m.y0+'–'+m.y1)+' · '+nf(m.events)+' Ereignisse · '+nf(m.cl.names.length)+' '+(m.cl.names.length===1?'Land':'Länder')+(m.updated?' · Stand '+new Date(m.updated).toLocaleDateString('de-AT'):'')}
+  if(m.test){$('src-now').textContent='Aktuell angezeigt: Testmodus mit Platzhaltern, keine realen Daten.';ui.what.textContent='Platzhalter in '+m.cl.names.length+' Wolken';ui.src.textContent='Lade einen Datensatz von UCDP oder ACLED, um reale Einträge zu zeigen.'}
+  else{ui.what.textContent=m.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte';ui.src.textContent=m.label+' · '+(m.y0===m.y1?m.y0:m.y0+'–'+m.y1)+' · '+nf(m.events)+' Ereignisse · '+nf(m.cl.names.length)+' '+(m.cl.names.length===1?'Land':'Länder')+(m.updated?' · Stand '+new Date(m.updated).toLocaleDateString('de-AT'):'');$('src-now').textContent='Aktuell angezeigt: '+ui.src.textContent}
 }
 function buildLabels(m){
   ui.labels.replaceChildren();labs=[];
@@ -416,20 +429,11 @@ function pickAt(nx,ny,px){
 }
 const fmtDate=s=>{if(!s)return'Datum unbekannt';if(s.length===4)return s;const[y,mo,da]=s.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('de-AT',{day:'numeric',month:'long',year:'numeric'})};
 function clusterOf(i){const o=D.cl.off;let a=0,b=o.length-2;while(a<b){const c=(a+b+1)>>1;if(o[c]<=i)a=c;else b=c-1}return a}
+function setCard(name,date,land,place){$('c-n').textContent=name||'';$('c-h').textContent=date||'';$('c-c').textContent=land||'';$('c-p').textContent=place||''}
 function fillCard(i){
-  const h=$('c-h'),p=$('c-p'),dl=$('c-d');
-  const rows=[];
-  if(D.test){h.textContent='Platzhalter Nr. '+nf(i+1);p.textContent='Keine realen Daten';rows.push(['Wolke',D.cl.names[clusterOf(i)]],['Modus','Testmodus zur Prüfung der Darstellung'])}
-  else{
-    const e=D.idx[i],n=D.counts[e];
-    h.textContent=fmtDate(D.dates[e]);
-    p.textContent=[D.pls[e],D.cl.names[clusterOf(i)]].filter(Boolean).join(' · ')||'Ort unbekannt';
-    if(D.cfs[e])rows.push(['Konflikt',D.cfs[e]]);
-    rows.push(D.per?['Opfer',nf(n)+' zivile Todesopfer bei diesem Ereignis']:['Opfer',n>1?nf(i-D.starts[e]+1)+' von '+nf(n)+' zivilen Todesopfern dieses Ereignisses':'1 ziviles Todesopfer']);
-    rows.push(['Quelle',D.srcs[e]]);
-    if(D.ids[e])rows.push(['Ereignis',String(D.ids[e])]);
-  }
-  dl.replaceChildren(...rows.flatMap(([a,b])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;return[dt,dd]}));
+  if(D.test){setCard('','Platzhalter Nr. '+nf(i+1),D.cl.names[clusterOf(i)],'Keine realen Daten');return}
+  const e=D.idx[i];
+  setCard('',fmtDate(D.dates[e]),D.cl.names[clusterOf(i)],D.pls[e]||'Ort unbekannt');
 }
 function placeCard(x,y){
   const c=ui.card,w=c.offsetWidth,h=c.offsetHeight;
@@ -453,7 +457,7 @@ function buildGlow(m){
   // klar definierter heller Kern, kurzer Übergang, ganz leiser Halo; atmet langsam (ca. 9 s)
   const shape=r2.mul(-90).exp().mul(.7).add(r2.mul(-22).exp().mul(.38)).add(r2.mul(-5).exp().mul(.07)).mul(float(1).sub(smoothstep(.85,1,r)));
   const breathe=time.mul(U.motion).mul(.7).sin().mul(.1).add(.9);
-  g.opacityNode=shape.mul(breathe).mul(U.reveal).mul(float(1).sub(U.dim.mul(.55))).mul(U.glow);
+  g.opacityNode=shape.mul(breathe).mul(.68).mul(U.reveal).mul(float(1).sub(U.dim.mul(.55))).mul(U.glow);
   glowMat=g;glow=new THREE.Sprite(g);glow.frustumCulled=false;glow.renderOrder=2;scene.add(glow);
 }
 
@@ -509,9 +513,7 @@ function storyAt(mx,my){
   return best;
 }
 function storyTip(k){
-  const s=STORIES[k];$('c-h').textContent=s.name;$('c-p').textContent=[s.place,s.country].filter(Boolean).join(' · ');
-  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent='Geschichte';dd.textContent='Klicken, um sie zu öffnen';
-  $('c-d').replaceChildren(dt,dd);ui.card.classList.add('on');
+  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',s.country,s.place);ui.card.classList.add('on');
 }
 function fillStory(k){
   const s=STORIES[k];
