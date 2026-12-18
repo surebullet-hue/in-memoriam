@@ -437,29 +437,22 @@ function placeCard(x,y){
 
 /* ---------- Frame ---------- */
 let pf=0,v3=null;
-/* ---------- Lichtkern im Zentrum jeder Wolke ---------- */
+/* ---------- Zentraler Lichtkern (Drehpunkt der Kamera) ---------- */
 let glow=null,glowMat=null;
 function buildGlow(m){
   if(glow){scene.remove(glow);glowMat.dispose();glow=null}
-  const C=m.cl.names.length;if(!C)return;
-  const pos=new Float32Array(C*3),sc=new Float32Array(C),it=new Float32Array(C),mx=Math.max(...m.cl.counts);
-  for(let c=0;c<C;c++){pos[c*3]=m.cl.cen[c*3];pos[c*3+1]=m.cl.cen[c*3+1];pos[c*3+2]=m.cl.cen[c*3+2];sc[c]=m.cl.rs[c]*1.7;it[c]=Math.pow(m.cl.counts[c]/mx,.35)}
-  const{float,vec3,vec4,uv,instancedBufferAttribute,instanceIndex,time,smoothstep,cameraViewMatrix}=T;
-  const A=(a,n)=>instancedBufferAttribute(new THREE.InstancedBufferAttribute(a,n));
-  const p=A(pos,3),s=A(sc,1),k=A(it,1);
+  const{float,vec3,uv,time,smoothstep}=T;
   const g=new THREE.SpriteNodeMaterial();
   g.transparent=true;g.depthWrite=false;g.depthTest=false;g.blending=THREE.AdditiveBlending;
-  g.positionNode=p;
-  g.scaleNode=s.mul(U.reveal.mul(.6).add(.4));
+  g.positionNode=vec3(0,0,0);
+  g.scaleNode=float(m.R*.75).mul(U.reveal.mul(.5).add(.5));
   g.colorNode=vec3(1,1,1);
   const r=uv().mul(2).sub(1).length(),r2=r.mul(r);
-  // weicher Halo plus kleiner, hellerer Kern; atmet sehr langsam (ca. 9 s)
-  const shape=r2.mul(-6).exp().mul(.13).add(r2.mul(-34).exp().mul(.17)).mul(float(1).sub(smoothstep(.85,1,r)));
-  const breathe=time.mul(U.motion).mul(.7).add(instanceIndex.toFloat().mul(2.3)).sin().mul(.14).add(.86);
-  const dist=cameraViewMatrix.mul(vec4(p,1)).xyz.length();
-  const fade=float(1).sub(smoothstep(U.near,U.far,dist)).mul(.65).add(.35);
-  g.opacityNode=shape.mul(breathe).mul(fade).mul(k).mul(U.reveal).mul(float(1).sub(U.dim.mul(.55))).mul(U.glow);
-  glowMat=g;glow=new THREE.Sprite(g);glow.count=C;glow.frustumCulled=false;glow.renderOrder=2;scene.add(glow);
+  // klar definierter heller Kern, kurzer Übergang, ganz leiser Halo; atmet langsam (ca. 9 s)
+  const shape=r2.mul(-90).exp().mul(.7).add(r2.mul(-22).exp().mul(.38)).add(r2.mul(-5).exp().mul(.07)).mul(float(1).sub(smoothstep(.85,1,r)));
+  const breathe=time.mul(U.motion).mul(.7).sin().mul(.1).add(.9);
+  g.opacityNode=shape.mul(breathe).mul(U.reveal).mul(float(1).sub(U.dim.mul(.55))).mul(U.glow);
+  glowMat=g;glow=new THREE.Sprite(g);glow.frustumCulled=false;glow.renderOrder=2;scene.add(glow);
 }
 
 /* ---------- Geschichten ---------- */
