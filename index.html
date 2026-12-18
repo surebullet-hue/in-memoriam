@@ -11,6 +11,8 @@
 @font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Light.woff2') format('woff2');font-weight:300;font-style:normal;font-display:swap}
 @font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+/* Semibold (600) gibt es nur in der variablen Satoshi */
+@font-face{font-family:'Satoshi';src:url('fonts/Satoshi-Variable.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 :root{color-scheme:dark;--bg:#050505;--w:#fff;--w2:rgba(255,255,255,.74);--w3:rgba(255,255,255,.5);--w4:rgba(255,255,255,.24);--w5:rgba(255,255,255,.1);--f:'Satoshi',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -34,10 +36,10 @@ a{color:var(--w)}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lab{position:absolute;left:0;top:0;will-change:opacity,transform;text-align:center;font-size:14px;line-height:1.35;letter-spacing:.01em;color:var(--w2);text-shadow:0 0 12px rgba(0,0,0,.9);white-space:nowrap;opacity:0}
 .lab b{display:block;font-size:17px;font-weight:500;color:var(--w)}
-header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:28px 40px;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:flex-end;padding:28px 40px;pointer-events:none}
 header>*{pointer-events:auto}
-.mark{display:flex;align-items:baseline;gap:16px}
-.mark b{font-weight:500;font-size:17px;letter-spacing:.01em}
+.mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:16px}
+.mark b{font-weight:600;font-size:20.4px;letter-spacing:.01em}
 .mark span{font-size:13px;color:var(--w3)}
 nav{display:flex;gap:8px;align-items:center}
 nav .link{background:none;border:0;height:40px;padding:0 14px;color:var(--w2);cursor:pointer;font-size:14px}
@@ -47,17 +49,16 @@ nav .link:hover{color:var(--w)}
 <div class="vig"></div>
 <div id="labels" aria-hidden="true"></div>
 <header>
-  <div class="mark"><b>In Memoriam</b><span>Zivile Opfer bewaffneter Konflikte</span></div>
+  <div class="mark"><b>In Memoriam</b></div>
   <nav>
     <button class="link" data-open="about">Projekt</button>
     <button class="link" data-open="data">Quellen</button>
-    <button class="btn pri" data-open="data">Datensatz laden</button>
   </nav>
 </header>
 
 <style>
 .foot{position:fixed;left:40px;right:40px;bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px;pointer-events:none}
-.count{font-weight:300;font-size:64px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.count{font-weight:600;font-size:64px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .what{margin-top:10px;font-size:15px;color:var(--w2)}
 .src{margin-top:4px;font-size:13px;color:var(--w3)}
 .tag{display:inline-block;margin-top:14px;padding:4px 12px;border:1px solid var(--w4);border-radius:999px;font-size:12px;color:var(--w2)}
