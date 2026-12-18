@@ -29,6 +29,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -47,6 +49,8 @@ const CSV = arg('csv', 'INPUT_CSV', '');
 const JSONF = arg('json', 'INPUT_JSON', '');
 const SOURCE = arg('source', 'SOURCE', 'ucdp');
 const UCDP = process.env.UCDP_API_BASE || 'https://ucdpapi.pcr.uu.se/api';
+const PAR = Math.max(1, +(process.env.UCDP_PARALLEL || 2));
+const DL = process.env.UCDP_DOWNLOAD_BASE || 'https://ucdp.uu.se/downloads/ged';
 
 function log(...a) { console.log('[in-memoriam]', ...a); }
 function fail(msg) { console.error('\n[in-memoriam] FEHLER: ' + msg + '\n'); process.exit(1); }
@@ -55,9 +59,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function getJSON(url, headers = {}, tries = 4) {
   for (let t = 1; ; t++) {
     try {
-      const r = await fetch(url, { headers: { accept: 'application/json', ...headers } });
+      const r = await fetch(url, { headers: { accept: 'application/json', ...headers }, signal: AbortSignal.timeout(90000) });
       if (r.status === 404) return { notFound: true };
       if (r.status === 401 || r.status === 403) fail(`Zugriff verweigert (${r.status}) bei ${url.split('?')[0]}. Ist das Token korrekt?`);
+      if (r.status === 429) { const ra = +(r.headers.get('retry-after') || 0); const w = Math.max(ra * 1000, 15000 * t); log(`UCDP bremst (HTTP 429), warte ${Math.round(w / 1000)} s …`); await sleep(w); if (t >= tries + 4) throw new Error('HTTP 429'); continue; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return await r.json();
     } catch (e) {
@@ -74,22 +79,54 @@ async function ucdpProbe(version, token) {
   return !j.notFound && (j.TotalCount || 0) > 0 ? j.TotalCount : 0;
 }
 async function ucdpAll(version, token) {
-  const out = [];
+  // erste Seite holen, dann die restlichen Seiten parallel (UCDP liefert spätere Seiten langsam)
   let url = `${UCDP}/gedevents/${version}?pagesize=1000`;
   if (FROM) url += `&StartDate=${FROM}-01-01`;
   if (TO) url += `&EndDate=${TO}-12-31`;
-  let page = 0, pages = '?';
-  while (url) {
-    const j = await getJSON(url, { 'x-ucdp-access-token': token });
-    if (j.notFound) break;
-    pages = j.TotalPages ?? pages;
-    for (const r of j.Result || []) out.push(r);
-    page++;
-    if (page % 20 === 0 || !j.NextPageUrl) log(`  ${version}: Seite ${page}/${pages}, ${out.length} Ereignisse`);
-    url = j.NextPageUrl || null;
+  const H = { 'x-ucdp-access-token': token };
+  const first = await getJSON(url, H);
+  if (first.notFound) return [];
+  const pages = first.TotalPages || 1, out = new Array(pages);
+  out[0] = first.Result || [];
+  if (pages > 1 && first.NextPageUrl) {
+    const tpl = new URL(first.NextPageUrl);
+    const startPage = +(tpl.searchParams.get('page') ?? 1);
+    const todo = []; for (let i = 1; i < pages; i++) todo.push(i);
+    let done = 1;
+    const worker = async () => {
+      while (todo.length) {
+        const i = todo.shift(), u = new URL(tpl);
+        u.searchParams.set('page', String(startPage - 1 + i));
+        const j = await getJSON(u.toString(), H, 6);
+        out[i] = j.Result || [];
+        done++;
+        if (done % 25 === 0 || done === pages) log(`  ${version}: ${done}/${pages} Seiten`);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(PAR, pages - 1) }, worker));
   }
-  return out;
+  const rows = out.flat();
+  log(`  ${version}: ${rows.length} Ereignisse (gemeldet: ${first.TotalCount ?? '?'})`);
+  return rows;
 }
+async function gedFromDownload(version) {
+  // ganzer Jahresdatensatz als eine ZIP-Datei mit CSV (viel schneller als hunderte API-Seiten)
+  const url = `${DL}/ged${version.replace('.', '')}-csv.zip`;
+  log(`Lade ${url} …`);
+  const r = await fetch(url, { signal: AbortSignal.timeout(600000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ged-'));
+  const zip = path.join(dir, 'ged.zip');
+  fs.writeFileSync(zip, Buffer.from(await r.arrayBuffer()));
+  execFileSync('unzip', ['-o', '-q', zip, '-d', dir]);
+  const find = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? find(path.join(d, e.name)) : (/\.csv$/i.test(e.name) ? [path.join(d, e.name)] : []));
+  const csv = find(dir)[0];
+  if (!csv) throw new Error('keine CSV in der ZIP-Datei');
+  const { header, list } = await fromCSV(csv);
+  log(`GED ${version} aus CSV: ${list.length} Ereignisse`);
+  return { header, list };
+}
+
 async function fromUCDP() {
   const token = process.env.UCDP_TOKEN;
   if (!token) { log('UCDP_TOKEN fehlt (noch). Es werden keine Daten erzeugt, die Seite läuft im Testmodus. Token als Secret anlegen, siehe README.'); process.exit(0); }
@@ -99,29 +136,37 @@ async function fromUCDP() {
     for (let y = yy; y >= yy - 4 && !ged; y--) { const v = `${y}.1`; if (await ucdpProbe(v, token)) ged = v; }
     if (!ged) fail('Keine UCDP-GED-Version gefunden. Setze UCDP_GED_VERSION, z. B. 25.1.');
   }
-  log(`UCDP GED Version ${ged} wird geladen …`);
-  const rows = await ucdpAll(ged, token);
+  let header, list;
+  try { ({ header, list } = await gedFromDownload(ged)); }
+  catch (e) {
+    log(`Download nicht möglich (${e.message}), lade stattdessen über die API …`);
+    const rows = await ucdpAll(ged, token);
+    header = Object.keys(rows[0] || {}); list = rows.map((o) => header.map((k) => o[k]));
+  }
+  const H = header.map((h) => String(h).replace(/^\uFEFF/, '').trim().toLowerCase());
+  const iId = H.indexOf('id'), iDate = H.indexOf('date_start');
+  if (FROM || TO) list = list.filter((r) => { const y = +String(r[iDate]).slice(0, 4); return !((FROM && y < FROM) || (TO && y > TO)); });
   let maxDate = '';
-  for (const r of rows) if (r.date_start > maxDate) maxDate = r.date_start;
-  log(`GED: ${rows.length} Ereignisse bis ${String(maxDate).slice(0, 10)}`);
+  for (const r of list) if (String(r[iDate]) > maxDate) maxDate = String(r[iDate]);
+  log(`GED: ${list.length} Ereignisse bis ${maxDate.slice(0, 10)}`);
 
   // Candidate-Datensätze (monatlich, vorläufig) für die Zeit nach dem letzten GED-Stand
   let cands = (process.env.UCDP_CANDIDATE_VERSIONS || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (!cands.length) {
-    const gy = +String(maxDate).slice(2, 4) || yy - 1;
+    const gy = +maxDate.slice(2, 4) || yy - 1;
     for (let y = gy + 1; y <= yy; y++) for (let m = 1; m <= 12; m++) { const v = `${y}.0.${m}`; if (await ucdpProbe(v, token)) cands.push(v); }
   }
-  const seen = new Set(rows.map((r) => String(r.id)));
+  const seen = new Set(list.map((r) => String(r[iId])));
   let added = 0;
   for (const v of cands) {
-    log(`UCDP Candidate ${v} wird geladen …`);
-    for (const r of await ucdpAll(v, token)) {
-      if (seen.has(String(r.id)) || String(r.date_start) <= String(maxDate)) continue;
-      seen.add(String(r.id)); rows.push(r); added++;
+    for (const o of await ucdpAll(v, token)) {
+      const lo = Object.fromEntries(Object.entries(o).map(([k, val]) => [k.toLowerCase(), val]));
+      if (seen.has(String(lo.id)) || String(lo.date_start) <= maxDate) continue;
+      seen.add(String(lo.id)); list.push(H.map((k) => lo[k] ?? '')); added++;
     }
   }
   if (cands.length) log(`Candidate: ${added} zusätzliche Ereignisse aus ${cands.join(', ')}`);
-  return { rows, label: 'UCDP GED ' + ged + (cands.length ? ' + Candidate' : ''), version: ged, candidates: cands };
+  return { header, list, label: 'UCDP GED ' + ged + (cands.length ? ' + Candidate' : ''), version: ged, candidates: cands };
 }
 
 /* ---------- ACLED (experimentell) ---------- */
@@ -164,10 +209,8 @@ async function main() {
     let rows;
     if (JSONF) { log('Lese JSON', JSONF); const j = JSON.parse(fs.readFileSync(JSONF, 'utf8')); rows = Array.isArray(j) ? j : (j.Result || j.data || []); }
     else if (SOURCE === 'acled') ({ rows, label } = await fromACLED());
-    else { const u = await fromUCDP(); rows = u.rows; label = u.label; extra = { version: u.version, candidates: u.candidates }; }
-    if (!rows.length) fail('Keine Einträge erhalten.');
-    header = Object.keys(rows[0]);
-    list = rows.map((o) => header.map((k) => o[k]));
+    else { const u = await fromUCDP(); header = u.header; list = u.list; label = u.label; extra = { version: u.version, candidates: u.candidates }; }
+    if (!header) { if (!rows || !rows.length) fail('Keine Einträge erhalten.'); header = Object.keys(rows[0]); list = rows.map((o) => header.map((k) => o[k])); }
   }
   const map = core.mapper(header);
   if (!map) fail('Unbekanntes Format. Erwartet werden Spalten von UCDP GED oder ACLED.');
