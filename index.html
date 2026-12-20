@@ -100,6 +100,8 @@ nav .link:hover{color:var(--w)}
 .card .cb{min-width:0;flex:1}
 .card .nm{margin:0 0 6px;font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.01em}
 .card .nm:empty{display:none}
+.card .ag{margin:0 0 4px;font-weight:500;font-size:21px;line-height:1.25;color:var(--w)}
+.card .ag:empty{display:none}
 .card h3{margin:0 0 4px;font-weight:500;font-size:21px;line-height:1.25}
 .card h3 .k{margin-right:10px;font-weight:400;color:var(--w3)}
 .card .co{font-size:18px;line-height:1.3;color:var(--w)}
@@ -115,6 +117,7 @@ nav .link:hover{color:var(--w)}
   <img class="th" id="c-img" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true" hidden>
   <div class="cb">
   <div class="nm" id="c-n"></div>
+  <div class="ag" id="c-a"></div>
   <h3 id="c-h"></h3>
   <div class="co" id="c-c"></div>
   <div class="pl" id="c-p"></div>
@@ -159,6 +162,9 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 .story .tx{flex:1 1 460px;min-width:0;max-width:600px;max-height:88vh;overflow-y:auto}
 .story h2{margin:0;font-weight:600;font-size:88px;line-height:.98;letter-spacing:-.02em}
 .story .kd{margin-top:22px;font-size:21px;font-weight:500}
+.story .ag{margin-top:22px;font-size:21px;font-weight:500;color:var(--w)}
+.story .ag:empty{display:none}
+.story .ag:not(:empty)+.kd{margin-top:6px}
 .story .kd span{margin-right:10px;font-weight:400;color:var(--w3)}
 .story .src a{color:inherit}
 /* Schließen direkt an der oberen rechten Ecke des Bild-Text-Blocks */
@@ -188,6 +194,7 @@ body.storymode .foot,body.storymode #labels{opacity:0}
   <div class="tx">
   <h2 id="s-name"></h2>
   <div class="local" id="s-local"></div>
+  <div class="ag" id="s-ag"></div>
   <div class="kd" id="s-kd"></div>
   <div class="meta" id="s-meta"></div>
   <p id="s-text"></p>
@@ -267,6 +274,9 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
 .fp:hover img{filter:none!important}
 .fp figcaption{margin-top:12px;font-size:15px;font-weight:600;line-height:1.3}
 .fp figcaption span{display:block;font-weight:400;font-size:13px;color:var(--w3)}
+.fp figcaption .ag{margin-top:2px;font-weight:500;font-size:14px;color:var(--w)}
+.fp figcaption .kd{margin-top:3px;color:var(--w)}
+.fp figcaption .kd i{font-style:normal;margin-right:6px;color:var(--w3)}
 .sec.txt{padding:26vh 8vw 22vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8vw;align-items:start}
 .sec.txt h2{margin:0;font-weight:600;font-size:clamp(64px,9vw,156px);line-height:.92;letter-spacing:-.03em}
 .sec.txt .body{padding-top:2vw;max-width:560px}
@@ -583,7 +593,11 @@ function buildFaces(){
       requestAnimationFrame(()=>{place(f,x,y);if(window.ScrollTrigger)ScrollTrigger.refresh()})};
     img.style.width=(L*.9).toFixed(1)+'vh';img.addEventListener('load',fit,{once:true});img.addEventListener('error',()=>f.remove(),{once:true});if(img.complete&&img.naturalWidth)fit();
     const br=.68+.32*Math.min(1,(d-.8)/.35);img.style.filter=`brightness(${br.toFixed(2)})`;
-    const cap=document.createElement('figcaption');cap.textContent=s.name;const sp=document.createElement('span');sp.textContent=[s.country,s.date?fmtDate(s.date):''].filter(Boolean).join(' · ');cap.append(sp);
+    const cap=document.createElement('figcaption');cap.textContent=s.name;
+    const line=(cls,txt)=>{const sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=txt;cap.append(sp);return sp};
+    if(s.age)line('ag',s.age+' Jahre');
+    if(s.date){const kd=line('kd',fmtDate(s.date)),k=document.createElement('i');k.textContent='Killed';kd.prepend(k)}
+    const where=[s.place,s.country].filter(Boolean).join(', ');if(where)line('',where);
     fi.append(img,cap);f.append(fi);box.append(f);
     f.addEventListener('click',()=>openStoryFromPage(k));
     figs.push({f,fi,d,x,y});
@@ -653,7 +667,8 @@ function pickAt(nx,ny,px){
 }
 const fmtDate=s=>{if(!s)return'Datum unbekannt';if(s.length===4)return s;const[y,mo,da]=s.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('de-AT',{day:'numeric',month:'long',year:'numeric'})};
 function clusterOf(i){const o=D.cl.off;let a=0,b=o.length-2;while(a<b){const c=(a+b+1)>>1;if(o[c]<=i)a=c;else b=c-1}return a}
-function setCard(name,date,land,place,killed,photo){
+function setCard(name,date,land,place,killed,photo,age){
+  $('c-a').textContent=age?age+' Jahre':'';
   const im=$('c-img');if(photo){if(im.getAttribute('src')!==photo)im.src=photo;im.alt=name?'Foto: '+name:'';im.hidden=false;ui.card.classList.add('ph')}else{im.hidden=true;im.removeAttribute('src');ui.card.classList.remove('ph')}
   $('c-n').textContent=name||'';const h=$('c-h');h.textContent=date||'';if(killed&&date){const k=document.createElement('span');k.className='k';k.textContent='Killed';h.prepend(k)}$('c-c').textContent=land||'';$('c-p').textContent=place||''}
 function fillCard(i){
@@ -740,13 +755,14 @@ function storyAt(mx,my){
   return best;
 }
 function storyTip(k){
-  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',s.country,s.place,true,s.photo||'');ui.card.classList.add('on');
+  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',s.country,s.place,true,s.photo||'',s.age);ui.card.classList.add('on');
 }
 function fillStory(k){
   const s=STORIES[k];
   $('s-name').textContent=s.name||'';$('s-local').textContent=s.nameLocal||'';
   const kd=$('s-kd');kd.replaceChildren();if(s.date){const k=document.createElement('span');k.textContent='Killed';kd.append(k,fmtDate(s.date))}
-  $('s-meta').textContent=[s.age?s.age+' Jahre':'',[s.place,s.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  $('s-ag').textContent=s.age?s.age+' Jahre':'';
+  $('s-meta').textContent=[s.place,s.country].filter(Boolean).join(', ');
   $('s-text').textContent=s.text||'';$('s-count').textContent=(k+1)+' / '+STORIES.length;
   // Quelle bleibt sichtbar und verlinkt auf die Originalgeschichte
   const st=(s.photo?'Text und Foto: ':'Quelle: ')+[s.source,'Memorial, Every Casualty Counts'].filter(Boolean).join(' · '),src=$('s-src');
