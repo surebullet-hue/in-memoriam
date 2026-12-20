@@ -19,7 +19,7 @@
 :root{color-scheme:dark;--bg:#050505;--w:#fff;--w2:rgba(255,255,255,.74);--w3:rgba(255,255,255,.5);--w4:rgba(255,255,255,.24);--w5:rgba(255,255,255,.1);--f:'Satoshi',system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--w);font:400 15px/1.55 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--w);font:400 15px/1.55 var(--f);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 a{color:var(--w)}
 :focus-visible{outline:1px solid var(--w);outline-offset:3px}
@@ -39,7 +39,7 @@ a{color:var(--w)}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lab{position:absolute;left:0;top:0;will-change:opacity,transform;text-align:center;font-size:14px;line-height:1.35;letter-spacing:.01em;color:var(--w2);text-shadow:0 0 12px rgba(0,0,0,.9);white-space:nowrap;opacity:0}
 .lab b{display:block;font-size:17px;font-weight:500;color:var(--w)}
-header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:flex-end;padding:28px 40px;pointer-events:none}
+header{position:fixed;z-index:6;top:0;left:0;right:0;display:flex;align-items:center;justify-content:flex-end;padding:28px 40px;pointer-events:none}
 header>*{pointer-events:auto}
 .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:16px}
 .mark b{font-weight:600;font-size:20.4px;letter-spacing:.01em}
@@ -54,8 +54,8 @@ nav .link:hover{color:var(--w)}
 <header>
   <div class="mark"><b>In Memoriam</b></div>
   <nav>
-    <button class="link" data-open="about">Projekt</button>
-    <button class="link" data-open="src">Quellen</button>
+    <button class="link" data-goto="#projekt">Projekt</button>
+    <button class="link" data-goto="#quellen">Quellen</button>
     <button class="btn" data-open="tools" style="margin-left:6px">Tools</button>
   </nav>
 </header>
@@ -89,7 +89,7 @@ nav .link:hover{color:var(--w)}
 </section>
 
 <style>
-.card{position:fixed;left:0;top:0;width:340px;display:flex;gap:18px;align-items:flex-start;padding:20px 22px;background:rgba(5,5,5,.86);border:1px solid var(--w4);border-radius:14px;pointer-events:none;opacity:0;transition:opacity .15s;backdrop-filter:blur(8px)}
+.card{position:fixed;z-index:6;left:0;top:0;width:340px;display:flex;gap:18px;align-items:flex-start;padding:20px 22px;background:rgba(5,5,5,.86);border:1px solid var(--w4);border-radius:14px;pointer-events:none;opacity:0;transition:opacity .15s;backdrop-filter:blur(8px)}
 .card.on{opacity:1}.card.pin{pointer-events:auto;border-color:var(--w)}
 .card .th{flex:0 0 auto;display:block;height:132px;width:auto;max-width:120px;object-fit:cover;border-radius:4px}
 .card .th[hidden]{display:none}
@@ -144,7 +144,7 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 #t-land{height:44px;padding:0 16px}
 </style>
 <style>
-.sdim{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(5,5,5,.8) 0%,rgba(5,5,5,.93) 60%,rgba(5,5,5,.98) 100%);opacity:0;transition:opacity .9s}
+.sdim{position:fixed;z-index:4;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(5,5,5,.8) 0%,rgba(5,5,5,.93) 60%,rgba(5,5,5,.98) 100%);opacity:0;transition:opacity .9s}
 .sdim.on{opacity:1}
 .story{position:fixed;left:50%;top:50%;width:min(1080px,88vw);max-height:88vh;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-48%);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:4}
 .story.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto;transition-delay:.7s}
@@ -172,7 +172,7 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 .story #s-count{font-size:13px;color:var(--w3);margin-right:8px;font-variant-numeric:tabular-nums}
 .story .nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--w4);background:none;cursor:pointer;font-size:15px}
 .story .nav button:hover{border-color:var(--w)}
-.foot,#labels{transition:opacity .6s}
+.foot,#labels{transition:opacity .6s;opacity:var(--hf,1)}
 body.storymode .foot,body.storymode #labels{opacity:0}
 .ring{display:inline-block;width:11px;height:11px;border:1px solid var(--w);border-radius:50%;vertical-align:-1px;margin-right:6px}
 #s-hint[hidden]{display:none}
@@ -222,19 +222,9 @@ body.storymode .foot,body.storymode #labels{opacity:0}
 
 </aside>
 
-<aside class="panel" id="p-src" aria-label="Quellen">
-  <button class="close" data-close aria-label="Schließen">×</button>
-  <h2>Quellen</h2>
-  <p id="src-now">Daten werden geladen …</p>
-  <ul class="list">
-    <li><b>UCDP GED</b>Uppsala Conflict Data Program, georeferenzierte Ereignisse mit Zahl der zivilen Todesopfer. <a href="https://ucdp.uu.se/downloads/">Downloads</a></li>
-    <li><b>ACLED</b>Armed Conflict Location &amp; Event Data. Gezählt werden Ereignisse mit Gewalt gegen Zivilpersonen. Export nach Registrierung. <a href="https://acleddata.com/">acleddata.com</a></li>
-    <li><b>Memorial</b>Every Casualty Counts und Casualty Recorders Network, Geschichten einzelner Menschen. <a href="https://memorial.everycasualty.org/">memorial.everycasualty.org</a></li>
-    <li><b>Airwars</b>Einzelfälle aus Luftkriegen, teils mit Namen. Import folgt. <a href="https://airwars.org/">airwars.org</a></li>
-  </ul>
-  <p class="muted" style="margin-top:20px">Gezählt werden zivile Todesopfer, wie die jeweilige Quelle sie erfasst. Die tatsächlichen Zahlen liegen oft höher.</p>
-  <div class="row"><button class="btn" data-open="data">Eigenen Datensatz ansehen</button></div>
-</aside>
+
+
+
 
 <aside class="panel" id="p-tools" aria-label="Tools">
   <button class="close" data-close aria-label="Schließen">×</button>
@@ -250,20 +240,69 @@ body.storymode .foot,body.storymode #labels{opacity:0}
   <p class="muted" id="t-yr-note"></p>
 </aside>
 
-<aside class="panel" id="p-about" aria-label="Projekt">
-  <button class="close" data-close aria-label="Schließen">×</button>
-  <h2>Stille Zeugen</h2>
-  <p>Jeder Punkt ist ein Mensch, der in einem bewaffneten Konflikt getötet wurde, ohne Teil der Kämpfe zu sein.</p>
-  <p>Die Arbeit ist bewusst unpolitisch. Sie bündelt nach Konflikt, nicht nach Seite oder Nationalität. Alle Opfer haben dieselbe Form, dieselbe Größe, dasselbe Licht.</p>
-  <p>Jeder Konflikt bildet eine eigene Wolke. Ihre Form folgt den Orten der Ereignisse, ihre Tiefe der Zeit: die jüngsten Einträge vorne. Wer beim selben Ereignis getötet wurde, steht beieinander.</p>
-  <h4>Geschichten</h4>
-  <p>Weiße Ringe markieren Menschen, deren Geschichte dokumentiert ist. Ein Klick führt zu ihnen. Die Geschichten stammen aus Memorial von Every Casualty Counts und dem Casualty Recorders Network, die Angehörige nach Möglichkeit um ihre Zustimmung gebeten haben.</p>
-  <h4>Zur Darstellung</h4>
-  <p>Gerendert mit WebGPU. Wo der Browser kein WebGPU hat, springt WebGL 2 ein. Optimiert für Desktop.</p>
-</aside>
-
-
-
+<style>
+#smooth-wrapper{z-index:3;pointer-events:none}
+#smooth-content{pointer-events:none}
+#hero{position:relative;height:150vh;pointer-events:none}
+/* weicher Übergang: die Wolke verschwindet unter dem nächsten Abschnitt */
+#hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:45vh;background:linear-gradient(to bottom,rgba(5,5,5,0),rgba(5,5,5,.8) 65%,var(--bg))}
+.sec{position:relative;background:var(--bg);pointer-events:auto}
+header{transition:background .5s}
+body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rgba(5,5,5,0))}
+#gesichter{height:250vh;overflow:hidden}
+#gesichter .intro{position:absolute;left:8vw;top:14vh;max-width:520px;z-index:20}
+#gesichter .intro h2{margin:0;font-weight:600;font-size:clamp(40px,5vw,76px);line-height:1;letter-spacing:-.02em}
+#gesichter .intro p{margin:18px 0 0;color:var(--w2);font-size:17px;line-height:1.55}
+.fp{position:absolute;margin:0;cursor:pointer;will-change:transform}
+.fp .fi{opacity:0;transform:translateY(60px) scale(.94)}
+.fp img{display:block;width:auto;object-fit:cover;border-radius:3px;transition:filter .5s}
+.fp:hover img{filter:none!important}
+.fp figcaption{margin-top:12px;font-size:15px;font-weight:600;line-height:1.3}
+.fp figcaption span{display:block;font-weight:400;font-size:13px;color:var(--w3)}
+.sec.txt{padding:26vh 8vw 22vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8vw;align-items:start}
+.sec.txt h2{margin:0;font-weight:600;font-size:clamp(64px,9vw,156px);line-height:.92;letter-spacing:-.03em}
+.sec.txt .body{padding-top:2vw;max-width:560px}
+.sec.txt .body p{margin:0 0 18px;font-size:19px;line-height:1.6;color:var(--w2)}
+.sec.txt .body p.lead{font-size:24px;line-height:1.45;color:var(--w)}
+.sec.txt .list{margin-top:28px}
+.sec.txt .list li{font-size:16px}
+.sec.txt .cite{margin-top:24px;font-size:13px;color:var(--w3)}
+.sec .reveal{opacity:0;transform:translateY(50px)}
+#quellen{padding-bottom:30vh}
+</style>
+<div id="smooth-wrapper"><div id="smooth-content">
+  <div id="hero" aria-hidden="true"></div>
+  <section class="sec" id="gesichter" aria-label="Menschen">
+    <div class="intro reveal"><h2>Hinter jedem Punkt ein Mensch</h2><p>Für manche gibt es Namen, Fotos und Geschichten, gesammelt von Organisationen, die Opfer einzeln erfassen. Ein Klick öffnet die Geschichte.</p></div>
+    <div id="faces"></div>
+  </section>
+  <section class="sec txt" id="projekt" aria-label="Das Projekt">
+    <h2 class="reveal">Das Projekt</h2>
+    <div class="body reveal">
+      <p class="lead">In Memoriam zeigt jeden Menschen, der in einem bewaffneten Konflikt getötet wurde, ohne Teil der Kämpfe zu sein, als einen eigenen Lichtpunkt.</p>
+      <p>Die Arbeit ist bewusst unpolitisch. Sie ordnet nach Ländern, nicht nach Seiten. Alle Opfer haben dieselbe Form, dieselbe Größe, dasselbe Licht.</p>
+      <p>Die Form jeder Wolke folgt den Orten der Ereignisse, ihre Tiefe der Zeit. Wer beim selben Ereignis getötet wurde, steht beieinander. Weiße Ringe markieren Menschen, deren Geschichte dokumentiert ist.</p>
+      <p>Ein gemeinnütziges Projekt. Die Daten werden regelmäßig automatisch aktualisiert.</p>
+    </div>
+  </section>
+  <section class="sec txt" id="quellen" aria-label="Die Quellen">
+    <h2 class="reveal">Die Quellen</h2>
+    <div class="body reveal">
+      <p class="lead">Die Zahlen stammen aus öffentlich zugänglichen Datensätzen. Gezählt werden zivile Todesopfer, so wie die jeweilige Quelle sie erfasst. Die tatsächlichen Zahlen liegen oft höher.</p>
+      <p id="src-now">Daten werden geladen …</p>
+      <ul class="list">
+        <li><b>UCDP Georeferenced Event Dataset</b>Uppsala Conflict Data Program, Universität Uppsala. Ereignisse organisierter Gewalt mit Ort, Datum und Zahl der zivilen Todesopfer. <a href="https://ucdp.uu.se/" target="_blank" rel="noopener">ucdp.uu.se</a></li>
+        <li><b>Memorial</b>Every Casualty Counts und das Casualty Recorders Network. Geschichten einzelner Menschen, Texte und Fotos. <a href="https://memorial.everycasualty.org/" target="_blank" rel="noopener">memorial.everycasualty.org</a></li>
+        <li><b>Erfassende Organisationen der Geschichten</b><span id="src-orgs"></span></li>
+      </ul>
+      <p class="cite">Sundberg, Ralph und Erik Melander (2013): Introducing the UCDP Georeferenced Event Dataset. Journal of Peace Research 50(4).</p>
+      <div class="row"><button class="btn" data-open="data">Eigenen Datensatz ansehen</button></div>
+    </div>
+  </section>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
 <script type="importmap">
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
@@ -281,7 +320,7 @@ const ui={count:$('count'),what:$('what'),src:$('src'),tag:$('tag'),status:$('st
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Panels ---------- */
-const panels={data:$('p-data'),about:$('p-about'),src:$('p-src'),tools:$('p-tools')};
+const panels={data:$('p-data'),tools:$('p-tools')};
 const closeAll=()=>Object.values(panels).forEach(p=>p.classList.remove('open'));
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const p=panels[b.dataset.open];const was=p.classList.contains('open');closeAll();if(!was)p.classList.add('open')}));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
@@ -427,7 +466,7 @@ function show(m){
   reveal=reduce?1:0;revealT0=performance.now();
   const d=m.R*2.5+12;
   camera.position.set(d*.08,d*.16,d);camera.far=Math.max(800,m.R*30);camera.updateProjectionMatrix();
-  controls.target.set(0,0,0);controls.minDistance=1;controls.maxDistance=m.R*6+60;controls.update();
+  controls.target.set(0,0,0);controls.minDistance=1;controls.maxDistance=d*1.03;controls.update();
   buildLabels(m);setupTools(m);
   buildGlow(m);resetStory();placeStories();
   if(spin0===null&&!reduce){spin0=performance.now();controls.autoRotate=true}
@@ -489,6 +528,60 @@ $('t-land').addEventListener('change',()=>{if(!D)return;const v=$('t-land').valu
   if(c>=0)setSolo(c);else $('t-land-msg').textContent=v?'Kein Land mit diesem Namen':''});
 $('t-all').addEventListener('click',()=>{if(solo>=0)setSolo(-1)});
 for(const id of ['t-y0','t-y1'])$(id).addEventListener('input',()=>applyFilter(false));
+
+
+/* ---------- Scrollen: Kamera zieht zurück, Abschnitte gleiten über die Wolke ---------- */
+let smoother=null,heroP=0,camZoom=1,pageCovered=false,storyFromPage=false;
+// Mausrad: erst zoomen; ist die Übersicht erreicht (oder die Seite schon gescrollt), scrollt die Seite
+addEventListener('wheel',e=>{if(!controls)return;const dist=camera.position.distanceTo(controls.target);
+  const page=scrollY>1||(e.deltaY>0&&dist>=controls.maxDistance*.985);controls.enableZoom=!page&&openS<0},{capture:true,passive:true});
+function openStoryFromPage(k){
+  if(k<0||!STORIES[k])return;
+  storyFromPage=true;if(smoother)smoother.paused(true);
+  const first=openS<0;openS=k;if(U.sOpen)U.sOpen.value=k;hoverStory=-1;pinned=-1;hovered=-1;ui.card.classList.remove('on','pin');
+  fillStory(k);document.body.classList.add('storymode');$('sdim').classList.add('on');$('story').classList.add('on');
+}
+function buildFaces(){
+  const box=$('faces');if(!box)return;box.replaceChildren();
+  const ok=STORIES.map((s,k)=>s.photo?k:-1).filter(k=>k>=0);if(!ok.length)return;
+  const pick=[];for(let i=0;i<10&&i<ok.length;i++)pick.push(ok[Math.round(i*(ok.length-1)/Math.max(1,Math.min(10,ok.length)-1))]);
+  // Positionen: locker verteilt, Tiefe d bestimmt Größe, Helligkeit und Parallax
+  const slots=[[9,52,1],[60,40,.7],[34,74,1.25],[77,86,.9],[13,116,.65],[50,120,1.1],[80,150,1.2],[27,165,.8],[62,190,.62],[10,212,1.15]];
+  const figs=[];
+  pick.forEach((k,n)=>{const s=STORIES[k],[x,y,d]=slots[n%slots.length];
+    const f=document.createElement('figure');f.className='fp';f.style.left=x+'vw';f.style.top=y+'vh';f.style.zIndex=Math.round(d*10);
+    const fi=document.createElement('div');fi.className='fi';
+    const img=new Image();img.alt='Foto: '+s.name;img.referrerPolicy='no-referrer';img.src=s.photo;img.loading='lazy';
+    img.style.height=(30*d).toFixed(1)+'vh';img.style.maxWidth=(24*d).toFixed(1)+'vw';
+    const br=.5+.5*Math.min(1,(d-.6)/.65);img.style.filter=`brightness(${br.toFixed(2)})${d<.75?' blur(.6px)':''}`;
+    const cap=document.createElement('figcaption');cap.textContent=s.name;const sp=document.createElement('span');sp.textContent=[s.country,s.date?fmtDate(s.date):''].filter(Boolean).join(' · ');cap.append(sp);
+    fi.append(img,cap);f.append(fi);box.append(f);
+    f.addEventListener('click',()=>openStoryFromPage(k));
+    figs.push({f,fi,d});
+  });
+  if(!window.gsap)return;
+  figs.forEach(({f,fi,d})=>{
+    const P=140+(d-.6)*700;
+    gsap.fromTo(f,{y:P/2},{y:-P/2,ease:'none',scrollTrigger:{trigger:'#gesichter',start:'top bottom',end:'bottom top',scrub:1.2}});
+    gsap.to(fi,{opacity:1,y:0,scale:1,duration:1.6,ease:'expo.out',scrollTrigger:{trigger:f,start:'top 92%',toggleActions:'play none none reverse'}});
+  });
+  ScrollTrigger.refresh();
+}
+function setupScroll(){
+  const G=window.gsap;if(!G||!window.ScrollTrigger){document.body.style.overflowY='auto';return}
+  G.registerPlugin(ScrollTrigger,...(window.ScrollSmoother?[ScrollSmoother]:[]));
+  if(window.ScrollSmoother&&!reduce)smoother=ScrollSmoother.create({wrapper:'#smooth-wrapper',content:'#smooth-content',smooth:1.3,effects:false,normalizeScroll:false});
+  // Erster Abschnitt: Kamera zieht sich weiter zurück, Zahl und Hinweise treten zurück
+  ScrollTrigger.create({trigger:'#hero',start:'top top',end:'bottom top',scrub:true,onUpdate:st=>{
+    heroP=st.progress;camZoom=1/(1+heroP*1.6);document.body.classList.toggle('scrolled',heroP>.85);
+    document.documentElement.style.setProperty('--hf',Math.max(0,1-heroP*3).toFixed(3));
+    if(U.glow)U.glow.value=1-heroP*.6;
+  }});
+  ScrollTrigger.create({trigger:'#gesichter',start:'top top',end:'max',onToggle:st=>{pageCovered=st.isActive}});
+  document.querySelectorAll('.sec .reveal').forEach(el=>G.to(el,{opacity:1,y:0,duration:1.4,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 85%',toggleActions:'play none none reverse'}}));
+  document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{closeAll();const t=document.querySelector(b.dataset.goto);if(smoother)smoother.scrollTo(t,true,'top top');else t.scrollIntoView({behavior:'smooth'})}));
+}
+setupScroll();
 
 let cuT=0;
 function countUp(n){
@@ -564,7 +657,7 @@ function buildGlow(m){
 
 /* ---------- Geschichten ---------- */
 let spin0=null,STORIES=[],SP=null,storyMarks=null,storyMat=null,storyF=null,hoverStory=-1,openS=-1,fly=null,saved=null;
-fetch('stories/stories.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{STORIES=j?(Array.isArray(j)?j:(j.stories||[])):[];STORIES.forEach(s=>{if(s.photo){const i=new Image();i.referrerPolicy='no-referrer';i.src=s.photo}});if(D&&scene)placeStories()}).catch(()=>{});
+fetch('stories/stories.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{STORIES=j?(Array.isArray(j)?j:(j.stories||[])):[];STORIES.forEach(s=>{if(s.photo){const i=new Image();i.referrerPolicy='no-referrer';i.src=s.photo}});buildFaces();$('src-orgs').textContent=[...new Set(STORIES.map(s=>s.source).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de')).join(' · ');if(D&&scene)placeStories()}).catch(()=>{});
 function placeStories(){
   if(storyMarks){scene.remove(storyMarks);storyMat.dispose();storyMarks=null}
   SP=null;$('s-hint').hidden=true;
@@ -644,7 +737,9 @@ function openStory(k,sdir=0){
   U.hScale.value=1;if(!first&&sdir)slideStory(k,sdir);else fillStory(k);document.body.classList.add('storymode');$('sdim').classList.add('on');$('story').classList.add('on');
 }
 function closeStory(){
-  if(openS<0)return;resetStory();
+  if(openS<0)return;
+  if(storyFromPage){resetStory();storyFromPage=false;if(smoother)smoother.paused(false);return}
+  resetStory();
   if(saved){fly={t:performance.now(),dur:reduce?1:1500,p0:camera.position.clone(),p1:saved.p,a0:controls.target.clone(),a1:saved.t};controls.enabled=false}
   saved=null;
 }
@@ -674,6 +769,7 @@ addEventListener('keydown',e=>{if(openS<0||e.target.closest('input,textarea'))re
 
 function frame(){
   const now=performance.now();
+  if(pageCovered&&openS<0&&!fly)return;
   if(D&&reveal<1){reveal=Math.min(1,(now-revealT0)/4200);U.reveal.value=1-Math.pow(1-reveal,2)}
   else if(D)U.reveal.value=1;
   if(fly){const k=Math.min(1,(now-fly.t)/fly.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
@@ -685,8 +781,10 @@ function frame(){
     controls.update();
   }
   camera.updateMatrixWorld();
-  if(U.pxw)U.pxw.value=2*Math.tan(camera.fov*Math.PI/360)/innerHeight;
+  if(camera.zoom!==camZoom){camera.zoom=camZoom;camera.updateProjectionMatrix()}
+  if(U.pxw)U.pxw.value=2*Math.tan(camera.fov*Math.PI/360)/camera.zoom/innerHeight;
   if(D&&U.sShow)U.sShow.value=Math.min(1,Math.max(0,(U.reveal.value-.7)/.3));
+  if(heroP>.12&&openS<0){if(mouse){mouse=null;hovered=-1;if(pinned<0)hideCard()}}
   if(SP&&!fly){const hs=mouse?storyAt(mouse.x,mouse.y):-1;
     if(hs!==hoverStory){hoverStory=hs;U.sHover.value=hs;if(hs>=0&&openS<0){storyTip(hs);hovered=-1}else if(openS<0&&pinned<0)ui.card.classList.remove('on')}
     if(hs>=0){cv.classList.add('hit');if(openS<0)placeCard(mouse.x,mouse.y)}}
