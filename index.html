@@ -463,7 +463,7 @@ function buildGlow(m){
   // klar definierter heller Kern, kurzer Übergang, ganz leiser Halo; atmet langsam (ca. 9 s)
   const shape=r2.mul(-90).exp().mul(.7).add(r2.mul(-22).exp().mul(.38)).add(r2.mul(-5).exp().mul(.07)).mul(float(1).sub(smoothstep(.85,1,r)));
   const breathe=time.mul(U.motion).mul(.7).sin().mul(.1).add(.9);
-  g.opacityNode=shape.mul(breathe).mul(.68).mul(U.reveal).mul(float(1).sub(U.dim.mul(.55))).mul(U.glow);
+  g.opacityNode=shape.mul(breathe).mul(.54).mul(U.reveal).mul(float(1).sub(U.dim.mul(.55))).mul(U.glow);
   glowMat=g;glow=new THREE.Sprite(g);glow.frustumCulled=false;glow.renderOrder=2;scene.add(glow);
 }
 
