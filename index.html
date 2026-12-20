@@ -64,6 +64,8 @@ nav .link:hover{color:var(--w)}
 .foot{position:fixed;left:40px;right:40px;bottom:32px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px;pointer-events:none}
 .count{font-weight:600;font-size:64px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .what{margin-top:10px;font-size:15px;color:var(--w2)}
+.per{margin-top:3px;font-size:15px;color:var(--w3)}
+.per:empty{display:none}
 .src{margin-top:4px;font-size:13px;color:var(--w3);display:none}
 .src.err{display:block}
 .tag{display:inline-block;margin-top:14px;padding:4px 12px;border:1px solid var(--w4);border-radius:999px;font-size:12px;color:var(--w2)}
@@ -77,6 +79,7 @@ nav .link:hover{color:var(--w)}
   <div>
     <div class="count" id="count">0</div>
     <div class="what" id="what">Renderer wird gestartet …</div>
+    <div class="per" id="per"></div>
     <div class="src" id="src"></div>
     <div class="tag" id="tag" hidden>Testmodus · Platzhalter, keine realen Daten</div>
   </div>
@@ -494,11 +497,19 @@ function buildLabels(m){
 let solo=-1;
 function ptVisible(i){if(!D||!D.Y)return true;const y=D.Y[i];if(y<U.yA.value||y>=U.yB.value)return false;return solo<0||(i>=U.soA.value&&i<U.soB.value)}
 function clVisible(c){return(solo<0||c===solo)&&(!D.clYr||D.clYr[c]>0)}
+let dRange=null;
+// Zeile unter der Gesamtzahl: genauer Zeitraum der angezeigten Daten
+function setPeriod(a,b){const el=$('per');if(!dRange){el.textContent='';return}
+  const lo=a+'-01-01'>dRange[0]?a+'-01-01':dRange[0],hi=b+'-12-31'<dRange[1]?b+'-12-31':dRange[1];
+  el.textContent=fmtDate(lo)+' – '+fmtDate(hi)}
 function setupTools(m){
   solo=-1;U.solo.value=0;
   let y0=9999,y1=0;for(const y of m.yE)if(y>0){const f=Math.floor(y);if(f<y0)y0=f;if(f>y1)y1=f}
   if(y1<y0){y0=y1=new Date().getFullYear()}
   for(const [id,v] of [['t-y0',y0],['t-y1',y1]]){const r=$(id);r.min=y0;r.max=y1;r.value=v}
+  dRange=null;if(!m.test){let lo='9',hi='0';for(const d of (m.ev&&m.ev.dates)||m.dates||[]){if(!d||d.length<10)continue;if(d<lo)lo=d;if(d>hi)hi=d}
+    dRange=hi>lo?[lo,hi]:[y0+'-01-01',y1+'-12-31']}
+  setPeriod(y0,y1);
   $('t-yr-note').textContent=m.test?'Testmodus: Platzhalter mit erfundenen Daten.':'Die aufbereiteten Daten reichen von '+y0+' bis '+y1+'.';
   const order=[...m.cl.names.keys()].sort((a,b)=>m.cl.names[a].localeCompare(m.cl.names[b],'de'));
   $('t-lands').replaceChildren(...order.map(c=>{const o=document.createElement('option');o.value=m.cl.names[c];return o}));
@@ -519,7 +530,8 @@ function applyFilter(animate=true){
   const tot=solo>=0?cc[solo]:cc.reduce((x,y)=>x+y,0);
   const full=solo<0&&a===+$('t-y0').min&&b===+$('t-y1').max;
   if(animate)countUp(tot);else ui.count.textContent=nf(tot);
-  if(!D.test)ui.what.textContent=full?(D.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte'):['zivile Opfer',solo>=0?D.cl.names[solo]:'',a===b?String(a):a+'–'+b].filter(Boolean).join(' · ');
+  if(!D.test)ui.what.textContent=full?(D.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte'):['zivile Opfer',solo>=0?D.cl.names[solo]:''].filter(Boolean).join(' · ');
+  setPeriod(a,b);
 }
 function flyTo(p1,a1,dur=1500){fly={t:performance.now(),dur:reduce?1:dur,p0:camera.position.clone(),p1,a0:controls.target.clone(),a1};controls.enabled=false;controls.autoRotate=false}
 function setSolo(c){
