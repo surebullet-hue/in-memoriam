@@ -248,8 +248,9 @@ body.storymode .foot,body.storymode #labels{opacity:0}
 #hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:45vh;background:linear-gradient(to bottom,rgba(5,5,5,0),rgba(5,5,5,.8) 65%,var(--bg))}
 .sec{position:relative;background:var(--bg);pointer-events:auto}
 header{transition:background .5s}
-#tools-btn{transition:opacity .4s,visibility .4s}
-body.past-hero #tools-btn{opacity:0;visibility:hidden}
+/* Tools klappt zusammen, die anderen Navigationspunkte rücken nach rechts */
+#tools-btn{max-width:140px;overflow:hidden;transition:opacity .35s,visibility .35s,max-width .5s cubic-bezier(.65,0,.35,1),padding .5s cubic-bezier(.65,0,.35,1),margin .5s cubic-bezier(.65,0,.35,1),border-width .5s}
+body.past-hero #tools-btn{opacity:0;visibility:hidden;max-width:0;padding-left:0;padding-right:0;border-width:0;margin-left:-8px!important}
 body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rgba(5,5,5,0))}
 #gesichter{height:310vh;overflow:hidden}
 #gesichter .intro{position:absolute;left:0;right:0;top:16vh;margin:0 auto;max-width:min(1200px,86vw);text-align:center;z-index:20}
