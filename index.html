@@ -56,6 +56,7 @@ nav .link:hover{color:var(--w)}
   <nav>
     <button class="link" data-open="about">Projekt</button>
     <button class="link" data-open="src">Quellen</button>
+    <button class="btn" data-open="tools" style="margin-left:6px">Tools</button>
   </nav>
 </header>
 
@@ -132,6 +133,8 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 .list{margin:0;padding:0;list-style:none;border-top:1px solid var(--w5)}
 .list li{padding:12px 0;border-bottom:1px solid var(--w5);font-size:14px;color:var(--w2)}
 .list b{display:block;font-weight:500;color:var(--w)}
+.yr{font-size:28px;font-weight:500;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+#t-land{height:44px;padding:0 16px}
 </style>
 <style>
 .sdim{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(5,5,5,.8) 0%,rgba(5,5,5,.93) 60%,rgba(5,5,5,.98) 100%);opacity:0;transition:opacity .9s}
@@ -226,6 +229,20 @@ body.storymode .foot,body.storymode #labels{opacity:0}
   <div class="row"><button class="btn" data-open="data">Eigenen Datensatz ansehen</button></div>
 </aside>
 
+<aside class="panel" id="p-tools" aria-label="Tools">
+  <button class="close" data-close aria-label="Schließen">×</button>
+  <h2>Tools</h2>
+  <h4>Land</h4>
+  <p>Nur die Wolke eines Landes zeigen.</p>
+  <div class="row"><input class="num" id="t-land" list="t-lands" placeholder="Land suchen, z. B. Sudan" autocomplete="off" style="flex:1"><datalist id="t-lands"></datalist></div>
+  <div class="row"><button class="btn" id="t-all">Alle Länder</button><span class="muted" id="t-land-msg"></span></div>
+  <h4>Zeitraum</h4>
+  <div class="yr"><span id="t-yr">–</span></div>
+  <label class="f">Von<input type="range" id="t-y0" step="1"></label>
+  <label class="f">Bis<input type="range" id="t-y1" step="1"></label>
+  <p class="muted" id="t-yr-note"></p>
+</aside>
+
 <aside class="panel" id="p-about" aria-label="Projekt">
   <button class="close" data-close aria-label="Schließen">×</button>
   <h2>Stille Zeugen</h2>
@@ -257,7 +274,7 @@ const ui={count:$('count'),what:$('what'),src:$('src'),tag:$('tag'),status:$('st
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Panels ---------- */
-const panels={data:$('p-data'),about:$('p-about'),src:$('p-src')};
+const panels={data:$('p-data'),about:$('p-about'),src:$('p-src'),tools:$('p-tools')};
 const closeAll=()=>Object.values(panels).forEach(p=>p.classList.remove('open'));
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const p=panels[b.dataset.open];const was=p.classList.contains('open');closeAll();if(!was)p.classList.add('open')}));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeAll));
@@ -309,7 +326,7 @@ async function boot(){
     controls.autoRotate=false;controls.autoRotateSpeed=0;
     controls.addEventListener('start',()=>{controls.autoRotate=false;$('gl').classList.add('drag')});
     controls.addEventListener('end',()=>$('gl').classList.remove('drag'));
-    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85),sHover:T.uniform(-1),sOpen:T.uniform(-1),sShow:T.uniform(0),hScale:T.uniform(2.4),pxw:T.uniform(.001),maxPx:T.uniform(11),clA:T.uniform(0),clB:T.uniform(0),clDim:T.uniform(0),motion:T.uniform(reduce?0:1),glow:T.uniform(1)});
+    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85),sHover:T.uniform(-1),sOpen:T.uniform(-1),sShow:T.uniform(0),hScale:T.uniform(2.4),pxw:T.uniform(.001),maxPx:T.uniform(11),clA:T.uniform(0),clB:T.uniform(0),clDim:T.uniform(0),solo:T.uniform(0),soA:T.uniform(0),soB:T.uniform(0),yA:T.uniform(-1e9),yB:T.uniform(1e9),motion:T.uniform(reduce?0:1),glow:T.uniform(1)});
     // Schärfentiefe: wird stärker, je näher die Kamera an einen Punkt heranzoomt
     try{
       const{dof}=await import('three/addons/tsl/display/DepthOfFieldNode.js');
@@ -329,15 +346,18 @@ async function boot(){
   }
 }
 
-function makeMaterial(posAttr,tAttr){
+function makeMaterial(posAttr,tAttr,yAttr){
   // Deckende Scheiben (mit Tiefe), dazu ein sehr schwacher additiver Schimmer als zweite Ebene
   const{Fn,vec3,vec4,float,uv,instancedBufferAttribute,instanceIndex,cameraViewMatrix,smoothstep,mix}=T;
-  const pos=instancedBufferAttribute(posAttr),tt=instancedBufferAttribute(tAttr);
+  const pos=instancedBufferAttribute(posAttr),tt=instancedBufferAttribute(tAttr),yr=instancedBufferAttribute(yAttr);
   const appear=U.reveal.mul(1.15).sub(tt).div(.15).clamp(0,1);
   const isH=instanceIndex.toFloat().equal(U.hover);
   // Hover: die Wolke des Landes bleibt hell, alle anderen treten zurück
   const iF=instanceIndex.toFloat(),inCl=iF.greaterThanEqual(U.clA).and(iF.lessThan(U.clB));
   const clK=inCl.select(float(1),float(1).sub(U.clDim.mul(.9)));
+  // Tools: nur ein Land und/oder ein Zeitraum (ausgeblendete Punkte haben Größe 0)
+  const inSo=iF.greaterThanEqual(U.soA).and(iF.lessThan(U.soB)),inYr=yr.greaterThanEqual(U.yA).and(yr.lessThan(U.yB));
+  const keep=inYr.and(U.solo.lessThan(.5).or(inSo)).select(float(1),float(0));
   const dist=cameraViewMatrix.mul(vec4(pos,1)).xyz.length();
   const fade=float(1).sub(smoothstep(U.near,U.far,dist));
   const r=uv().mul(2).sub(1).length();
@@ -348,7 +368,7 @@ function makeMaterial(posAttr,tAttr){
   const minS=dist.mul(U.pxw).mul(1.6);
   // Höchstgröße auf dem Bildschirm: nahe Scheiben wachsen beim Reinzoomen nicht mehr mit und verdecken sich weniger
   const maxS=dist.mul(U.pxw).mul(U.maxPx);
-  disc.scaleNode=float(SIZE).min(maxS).max(minS).mul(appear).mul(isH.select(U.hScale,float(1)));
+  disc.scaleNode=float(SIZE).min(maxS).max(minS).mul(appear).mul(keep).mul(isH.select(U.hScale,float(1)));
   disc.colorNode=Fn(()=>{
     const k=isH.select(float(1),mix(float(.012),float(1),fade.mul(fade).mul(fade)).mul(float(1).sub(U.dim.mul(.75))).mul(U.bright).mul(clK));
     return vec4(vec3(k),1);
@@ -357,7 +377,7 @@ function makeMaterial(posAttr,tAttr){
   const halo=new THREE.SpriteNodeMaterial();
   halo.transparent=true;halo.depthWrite=false;halo.blending=THREE.AdditiveBlending;
   halo.positionNode=pos;
-  halo.scaleNode=float(SIZE*1.9).min(maxS.mul(1.9)).max(minS.mul(1.9)).mul(appear).mul(isH.select(U.hScale,float(1)));
+  halo.scaleNode=float(SIZE*1.9).min(maxS.mul(1.9)).max(minS.mul(1.9)).mul(appear).mul(keep).mul(isH.select(U.hScale,float(1)));
   halo.colorNode=vec3(1,1,1);
   halo.opacityNode=float(1).sub(smoothstep(.5,1,r)).pow(2).mul(isH.select(float(.35),fade.mul(fade).mul(fade).mul(.06).mul(float(1).sub(U.dim.mul(.75))).mul(clK)));
   return[disc,halo];
@@ -388,7 +408,11 @@ function show(m){
   if(sprite){scene.remove(sprite,sprite2);mat.forEach(x=>x.dispose())}
   D=m;pinned=-1;hovered=-1;hideCard();
   const off=new Uint32Array(m.cl.counts.length+1);for(let i=0;i<m.cl.counts.length;i++)off[i+1]=off[i]+m.cl.counts[i];m.cl.off=off;
-  mat=makeMaterial(new THREE.InstancedBufferAttribute(m.P,3),new THREE.InstancedBufferAttribute(m.T,1));
+  // Jahr (mit Bruchteil) je Punkt für den Zeitraum-Filter
+  const hasD=!!(m.idx&&m.dates&&m.starts),nE=hasD?m.dates.length:0,yE=new Float32Array(nE);
+  for(let e=0;e<nE;e++){const t=Date.parse(m.dates[e]);if(isFinite(t)){const y=new Date(t).getUTCFullYear();yE[e]=y+(t-Date.UTC(y,0,1))/(366*864e5)}}
+  const Y=new Float32Array(m.total);if(hasD){for(let i=0;i<m.total;i++)Y[i]=yE[m.idx[i]]}else Y.fill(new Date().getFullYear()+.5);m.Y=Y;m.yE=yE;
+  mat=makeMaterial(new THREE.InstancedBufferAttribute(m.P,3),new THREE.InstancedBufferAttribute(m.T,1),new THREE.InstancedBufferAttribute(Y,1));
   sprite=new THREE.Sprite(mat[0]);sprite.count=m.total;sprite.frustumCulled=false;
   sprite2=new THREE.Sprite(mat[1]);sprite2.count=m.total;sprite2.frustumCulled=false;sprite2.renderOrder=1;
   scene.add(sprite,sprite2);
@@ -397,7 +421,7 @@ function show(m){
   const d=m.R*2.5+12;
   camera.position.set(d*.08,d*.16,d);camera.far=Math.max(800,m.R*30);camera.updateProjectionMatrix();
   controls.target.set(0,0,0);controls.minDistance=1;controls.maxDistance=m.R*6+60;controls.update();
-  buildLabels(m);
+  buildLabels(m);setupTools(m);
   buildGlow(m);resetStory();placeStories();
   if(spin0===null&&!reduce){spin0=performance.now();controls.autoRotate=true}
   ui.tag.hidden=!m.test;
@@ -415,6 +439,50 @@ function buildLabels(m){
     el.append(b,s);ui.labels.append(el);labs.push({el,c,o:0});
   }
 }
+/* ---------- Tools: Land und Zeitraum ---------- */
+let solo=-1;
+function ptVisible(i){if(!D||!D.Y)return true;const y=D.Y[i];if(y<U.yA.value||y>=U.yB.value)return false;return solo<0||(i>=U.soA.value&&i<U.soB.value)}
+function clVisible(c){return(solo<0||c===solo)&&(!D.clYr||D.clYr[c]>0)}
+function setupTools(m){
+  solo=-1;U.solo.value=0;
+  let y0=9999,y1=0;for(const y of m.yE)if(y>0){const f=Math.floor(y);if(f<y0)y0=f;if(f>y1)y1=f}
+  if(y1<y0){y0=y1=new Date().getFullYear()}
+  for(const [id,v] of [['t-y0',y0],['t-y1',y1]]){const r=$(id);r.min=y0;r.max=y1;r.value=v}
+  $('t-yr-note').textContent=m.test?'Testmodus: Platzhalter mit erfundenen Daten.':'Die aufbereiteten Daten reichen von '+y0+' bis '+y1+'.';
+  const order=[...m.cl.names.keys()].sort((a,b)=>m.cl.names[a].localeCompare(m.cl.names[b],'de'));
+  $('t-lands').replaceChildren(...order.map(c=>{const o=document.createElement('option');o.value=m.cl.names[c];return o}));
+  $('t-land').value='';$('t-land-msg').textContent='';
+  applyFilter(false);
+}
+function applyFilter(animate=true){
+  if(!D)return;
+  let a=+$('t-y0').value,b=+$('t-y1').value;if(a>b){[a,b]=[b,a]}
+  U.yA.value=a;U.yB.value=b+1;$('t-yr').textContent=a===b?String(a):a+' – '+b;
+  if(solo>=0){U.solo.value=1;U.soA.value=D.cl.off[solo];U.soB.value=D.cl.off[solo+1]}else U.solo.value=0;
+  // Zahlen je Wolke und gesamt im gewählten Zeitraum
+  const C=D.cl.names.length;
+  if(!D.yE.length){D.clYr=Float64Array.from(D.cl.counts);const t=solo>=0?D.cl.counts[solo]:D.total;if(animate)countUp(t);else ui.count.textContent=nf(t);return}
+  const cc=new Float64Array(C);
+  for(let e=0;e<D.yE.length;e++){const y=D.yE[e];if(y<a||y>=b+1)continue;cc[clusterOf(D.starts[e])]+=D.per?1:D.counts[e]}
+  D.clYr=cc;labs.forEach(L=>{L.el.lastChild.textContent=nf(cc[L.c])});
+  const tot=solo>=0?cc[solo]:cc.reduce((x,y)=>x+y,0);
+  const full=solo<0&&a===+$('t-y0').min&&b===+$('t-y1').max;
+  if(animate)countUp(tot);else ui.count.textContent=nf(tot);
+  if(!D.test)ui.what.textContent=full?(D.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte'):['zivile Opfer',solo>=0?D.cl.names[solo]:'',a===b?String(a):a+'–'+b].filter(Boolean).join(' · ');
+}
+function flyTo(p1,a1,dur=1500){fly={t:performance.now(),dur:reduce?1:dur,p0:camera.position.clone(),p1,a0:controls.target.clone(),a1};controls.enabled=false;controls.autoRotate=false}
+function setSolo(c){
+  solo=c;applyFilter();
+  if(c>=0){const cen=new THREE.Vector3(D.cl.cen[c*3],D.cl.cen[c*3+1],D.cl.cen[c*3+2]),r=D.cl.rs[c];
+    const dir=camera.position.clone().sub(controls.target).normalize();flyTo(cen.clone().addScaledVector(dir,r*2.6+14),cen);
+    $('t-land-msg').textContent=nf(D.clYr[c])+' im Zeitraum'}
+  else{const d=D.R*2.5+12;flyTo(new THREE.Vector3(d*.08,d*.16,d),new THREE.Vector3());$('t-land').value='';$('t-land-msg').textContent=''}
+}
+$('t-land').addEventListener('change',()=>{if(!D)return;const v=$('t-land').value.trim().toLowerCase();const c=D.cl.names.findIndex(n=>n.toLowerCase()===v);
+  if(c>=0)setSolo(c);else $('t-land-msg').textContent=v?'Kein Land mit diesem Namen':''});
+$('t-all').addEventListener('click',()=>{if(solo>=0)setSolo(-1)});
+for(const id of ['t-y0','t-y1'])$(id).addEventListener('input',()=>applyFilter(false));
+
 let cuT=0;
 function countUp(n){
   cancelAnimationFrame(cuT);const t0=performance.now(),dur=reduce?0:2400;
@@ -447,7 +515,8 @@ function pickAt(nx,ny,px){
   // Trefferradius wächst leicht mit der Entfernung, damit kleine Punkte greifbar bleiben
   const k=Math.tan(camera.fov*Math.PI/360)*2/innerHeight*px;
   let best=-1,bt=Infinity;
-  for(let i=0,j=0;i<D.total;i++,j+=3){if(Tm[i]>lim)continue;const vx=P[j]-ox,vy=P[j+1]-oy,vz=P[j+2]-oz,t=vx*dx+vy*dy+vz*dz;if(t<=0||t>=bt)continue;const r=Math.max(SIZE*.5,t*k);if(vx*vx+vy*vy+vz*vz-t*t<r*r){bt=t;best=i}}
+  const Y=D.Y,ya=U.yA.value,yb=U.yB.value,so=U.solo.value>.5,sa=U.soA.value,sb=U.soB.value;
+  for(let i=0,j=0;i<D.total;i++,j+=3){if(Tm[i]>lim||Y[i]<ya||Y[i]>=yb||(so&&(i<sa||i>=sb)))continue;const vx=P[j]-ox,vy=P[j+1]-oy,vz=P[j+2]-oz,t=vx*dx+vy*dy+vz*dz;if(t<=0||t>=bt)continue;const r=Math.max(SIZE*.5,t*k);if(vx*vx+vy*vy+vz*vz-t*t<r*r){bt=t;best=i}}
   return best;
 }
 const fmtDate=s=>{if(!s)return'Datum unbekannt';if(s.length===4)return s;const[y,mo,da]=s.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('de-AT',{day:'numeric',month:'long',year:'numeric'})};
@@ -516,14 +585,15 @@ function placeStories(){
   m.positionNode=p;
   const id=instanceIndex.toFloat(),isH=id.equal(U.sHover),isO=id.equal(U.sOpen);
   const pulse=time.mul(1.3).add(id.mul(1.7)).sin().mul(.05).add(1);
-  const grow=fa.mul(.62).add(.38);
-  m.scaleNode=float(.032).mul(isO.select(float(1.9),isH.select(float(1.3),pulse.mul(grow)))).mul(U.sShow);
+  const vis=fa.greaterThanEqual(0).select(float(1),float(0)),fa0=fa.max(0);
+  const grow=fa0.mul(.62).add(.38);
+  m.scaleNode=float(.032).mul(isO.select(float(1.9),isH.select(float(1.3),pulse.mul(grow)))).mul(U.sShow).mul(vis);
   m.colorNode=vec3(1,1,1);
   const r=uv().mul(2).sub(1).length();
   // Ringstärke wächst mit dem Fokus: vorne kräftig, hinten fein
-  const inner=fa.mul(-.1).add(.86);
+  const inner=fa0.mul(-.1).add(.86);
   const ring=smoothstep(inner.sub(.025),inner,r).mul(float(1).sub(smoothstep(.935,.96,r)));
-  const k=U.sOpen.lessThan(0).select(isH.select(float(1),fa.mul(.65).add(.35)),isO.select(float(0),float(.12)));
+  const k=U.sOpen.lessThan(0).select(isH.select(float(1),fa0.mul(.65).add(.35)),isO.select(float(0),float(.12)));
   m.opacityNode=ring.mul(k);
   storyMat=m;storyMarks=new THREE.Sprite(m);storyMarks.count=n;storyMarks.frustumCulled=false;storyMarks.renderOrder=5;
   scene.add(storyMarks);$('s-hint').hidden=false;
@@ -531,7 +601,7 @@ function placeStories(){
 function storyAt(mx,my){
   if(!SP)return -1;v3??=new THREE.Vector3();let best=-1,bd=1e9;
   for(let k=0;k<SP.length;k++){const i=SP[k];v3.set(D.P[i*3],D.P[i*3+1],D.P[i*3+2]).project(camera);if(v3.z>1)continue;
-    const hr=24*(.45+.55*(storyF?storyF.array[k]:1));
+    const fk=storyF?storyF.array[k]:1;if(fk<0)continue;const hr=24*(.45+.55*fk);
     const dx=(v3.x+1)/2*innerWidth-mx,dy=(1-v3.y)/2*innerHeight-my,d=dx*dx+dy*dy;if(d<hr*hr&&d<bd){bd=d;best=k}}
   return best;
 }
@@ -616,6 +686,7 @@ function frame(){
       if(v3.z<1){const dc=Math.hypot(v3.x*innerWidth/2,v3.y*innerHeight/2)/rad,c=Math.min(1,Math.max(0,(.7-dc)/.5)),cdist=camera.position.distanceTo(controls.target),
           rel=Math.min(1,Math.max(0,(cdist+D.R*.7-dist)/(D.R*1.4)));// 1 = vorderer Rand der Galaxie, .5 = Mitte, 0 = ganz hinten
         t=Math.min(1,c*c*(3-2*c)*(.12+.88*rel*rel)*1.35)}
+      if(!ptVisible(i)){A[k]=-1;continue}if(A[k]<0)A[k]=0;
       A[k]+=(t-A[k])*.07}
     storyF.needsUpdate=true;
   }
@@ -627,7 +698,7 @@ function frame(){
     for(const L of labs){const c=L.c;
       v3.set(D.cl.cen[c*3],D.cl.cen[c*3+1],D.cl.cen[c*3+2]);
       const dist=v3.distanceTo(camera.position);v3.project(camera);L.sc=0;
-      if(!show||v3.z>=1)continue;
+      if(!show||v3.z>=1||!clVisible(c))continue;
       const dx=((v3.x+1)/2*innerWidth-cx)/rad,dy=((1-v3.y)/2*innerHeight-cy)/rad,dc=Math.hypot(dx,dy);
       const center=Math.max(0,1-dc/.55),front=Math.max(0,1-Math.max(0,(dist-near)/(far-near)));
       const sc=center*center*(3-2*center)*(.25+.75*front);L.sc=sc;
