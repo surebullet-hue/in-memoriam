@@ -89,8 +89,12 @@ nav .link:hover{color:var(--w)}
 </section>
 
 <style>
-.card{position:fixed;left:0;top:0;width:340px;padding:20px 22px;background:rgba(5,5,5,.86);border:1px solid var(--w4);border-radius:14px;pointer-events:none;opacity:0;transition:opacity .15s;backdrop-filter:blur(8px)}
+.card{position:fixed;left:0;top:0;width:340px;display:flex;gap:18px;align-items:flex-start;padding:20px 22px;background:rgba(5,5,5,.86);border:1px solid var(--w4);border-radius:14px;pointer-events:none;opacity:0;transition:opacity .15s;backdrop-filter:blur(8px)}
 .card.on{opacity:1}.card.pin{pointer-events:auto;border-color:var(--w)}
+.card .th{flex:0 0 auto;display:block;height:132px;width:auto;max-width:120px;object-fit:cover;border-radius:4px}
+.card .th[hidden]{display:none}
+.card.ph{width:auto;max-width:480px}
+.card .cb{min-width:0;flex:1}
 .card .nm{margin:0 0 6px;font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.01em}
 .card .nm:empty{display:none}
 .card h3{margin:0 0 4px;font-weight:500;font-size:21px;line-height:1.25}
@@ -105,10 +109,13 @@ nav .link:hover{color:var(--w)}
 </style>
 <div class="card" id="card" role="status" aria-live="polite">
   <button class="x" id="cardx" aria-label="Auswahl schließen">×</button>
+  <img class="th" id="c-img" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true" hidden>
+  <div class="cb">
   <div class="nm" id="c-n"></div>
   <h3 id="c-h"></h3>
   <div class="co" id="c-c"></div>
   <div class="pl" id="c-p"></div>
+  </div>
 </div>
 
 <style>
@@ -521,7 +528,9 @@ function pickAt(nx,ny,px){
 }
 const fmtDate=s=>{if(!s)return'Datum unbekannt';if(s.length===4)return s;const[y,mo,da]=s.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('de-AT',{day:'numeric',month:'long',year:'numeric'})};
 function clusterOf(i){const o=D.cl.off;let a=0,b=o.length-2;while(a<b){const c=(a+b+1)>>1;if(o[c]<=i)a=c;else b=c-1}return a}
-function setCard(name,date,land,place,killed){$('c-n').textContent=name||'';const h=$('c-h');h.textContent=date||'';if(killed&&date){const k=document.createElement('span');k.className='k';k.textContent='Killed';h.prepend(k)}$('c-c').textContent=land||'';$('c-p').textContent=place||''}
+function setCard(name,date,land,place,killed,photo){
+  const im=$('c-img');if(photo){if(im.getAttribute('src')!==photo)im.src=photo;im.alt=name?'Foto: '+name:'';im.hidden=false;ui.card.classList.add('ph')}else{im.hidden=true;im.removeAttribute('src');ui.card.classList.remove('ph')}
+  $('c-n').textContent=name||'';const h=$('c-h');h.textContent=date||'';if(killed&&date){const k=document.createElement('span');k.className='k';k.textContent='Killed';h.prepend(k)}$('c-c').textContent=land||'';$('c-p').textContent=place||''}
 function fillCard(i){
   if(D.test){setCard('','Platzhalter Nr. '+nf(i+1),D.cl.names[clusterOf(i)],'Keine realen Daten');return}
   const e=D.idx[i];
@@ -555,7 +564,7 @@ function buildGlow(m){
 
 /* ---------- Geschichten ---------- */
 let spin0=null,STORIES=[],SP=null,storyMarks=null,storyMat=null,storyF=null,hoverStory=-1,openS=-1,fly=null,saved=null;
-fetch('stories/stories.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{STORIES=j?(Array.isArray(j)?j:(j.stories||[])):[];if(D&&scene)placeStories()}).catch(()=>{});
+fetch('stories/stories.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{STORIES=j?(Array.isArray(j)?j:(j.stories||[])):[];STORIES.forEach(s=>{if(s.photo){const i=new Image();i.referrerPolicy='no-referrer';i.src=s.photo}});if(D&&scene)placeStories()}).catch(()=>{});
 function placeStories(){
   if(storyMarks){scene.remove(storyMarks);storyMat.dispose();storyMarks=null}
   SP=null;$('s-hint').hidden=true;
@@ -606,7 +615,7 @@ function storyAt(mx,my){
   return best;
 }
 function storyTip(k){
-  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',s.country,s.place,true);ui.card.classList.add('on');
+  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',s.country,s.place,true,s.photo||'');ui.card.classList.add('on');
 }
 function fillStory(k){
   const s=STORIES[k];
@@ -620,7 +629,7 @@ function fillStory(k){
   const ph=$('s-ph');ph.replaceChildren();
   if(s.photo){const img=new Image();img.alt='Foto: '+(s.name||'');img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=s.photo;ph.append(img)}
 }
-function openStory(k){
+function openStory(k,sdir=0){
   if(!SP||k<0)return;
   const first=openS<0;openS=k;U.sOpen.value=k;hoverStory=-1;U.sHover.value=-1;
   pinned=-1;hovered=-1;ui.card.classList.remove('on','pin');cv.classList.remove('hit');
@@ -632,17 +641,32 @@ function openStory(k){
   const dist=9,t1=P.clone(),p1=t1.clone().addScaledVector(dir,dist);
   fly={t:performance.now(),dur:reduce?1:(first?1900:1300),p0:camera.position.clone(),p1,a0:controls.target.clone(),a1:t1};
   controls.enabled=false;
-  U.hScale.value=1;fillStory(k);document.body.classList.add('storymode');$('sdim').classList.add('on');$('story').classList.add('on');
+  U.hScale.value=1;if(!first&&sdir)slideStory(k,sdir);else fillStory(k);document.body.classList.add('storymode');$('sdim').classList.add('on');$('story').classList.add('on');
 }
 function closeStory(){
   if(openS<0)return;resetStory();
   if(saved){fly={t:performance.now(),dur:reduce?1:1500,p0:camera.position.clone(),p1:saved.p,a0:controls.target.clone(),a1:saved.t};controls.enabled=false}
   saved=null;
 }
-function resetStory(){openS=-1;if(U.sOpen){U.sOpen.value=-1;U.hScale.value=2.4}document.body.classList.remove('storymode');$('sdim').classList.remove('on');$('story').classList.remove('on')}
+function resetStory(){if(typeof slideAnim!=='undefined'&&slideAnim){slideAnim.cancel();slideAnim=null}openS=-1;if(U.sOpen){U.sOpen.value=-1;U.hScale.value=2.4}document.body.classList.remove('storymode');$('sdim').classList.remove('on');$('story').classList.remove('on')}
 $('s-close').addEventListener('click',closeStory);
-$('s-prev').addEventListener('click',()=>openStory((openS-1+STORIES.length)%STORIES.length));
-$('s-next').addEventListener('click',()=>openStory((openS+1)%STORIES.length));
+// Wechsel zwischen Geschichten: alter Block gleitet in Blickrichtung hinaus, neuer kommt von der anderen Seite herein
+let slideAnim=null;
+function slideStory(k,dir){
+  const box=document.querySelector('#story .sbox');
+  if(reduce||!box.animate){fillStory(k);return}
+  if(slideAnim)slideAnim.cancel();
+  const d=90*dir;
+  slideAnim=box.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-d}px)`,opacity:0}],{duration:320,easing:'cubic-bezier(.55,0,.75,.2)',fill:'forwards'});
+  slideAnim.onfinish=()=>{
+    fillStory(k);
+    const img=box.querySelector('.ph img'),go=()=>{slideAnim=box.animate([{transform:`translateX(${d}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:620,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'})};
+    // kurz auf das Foto warten, damit es nicht nachträglich hineinspringt
+    if(img&&!img.complete){let done=false;const f=()=>{if(!done){done=true;go()}};img.addEventListener('load',f,{once:true});img.addEventListener('error',f,{once:true});setTimeout(f,350)}else go();
+  };
+}
+$('s-prev').addEventListener('click',()=>openStory((openS-1+STORIES.length)%STORIES.length,-1));
+$('s-next').addEventListener('click',()=>openStory((openS+1)%STORIES.length,1));
 addEventListener('keydown',e=>{if(openS<0||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')$('s-next').click();else if(e.key==='ArrowLeft')$('s-prev').click()});
 
 function frame(){
