@@ -294,7 +294,7 @@ async function boot(){
     controls.autoRotate=false;controls.autoRotateSpeed=0;
     controls.addEventListener('start',()=>{controls.autoRotate=false;$('gl').classList.add('drag')});
     controls.addEventListener('end',()=>$('gl').classList.remove('drag'));
-    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85),sHover:T.uniform(-1),sOpen:T.uniform(-1),sShow:T.uniform(0),hScale:T.uniform(2.4),pxw:T.uniform(.001),clA:T.uniform(0),clB:T.uniform(0),clDim:T.uniform(0),motion:T.uniform(reduce?0:1),glow:T.uniform(1)});
+    Object.assign(U,{near:T.uniform(0),far:T.uniform(100),hover:T.uniform(-1),dim:T.uniform(0),reveal:T.uniform(0),bright:T.uniform(.85),sHover:T.uniform(-1),sOpen:T.uniform(-1),sShow:T.uniform(0),hScale:T.uniform(2.4),pxw:T.uniform(.001),maxPx:T.uniform(11),clA:T.uniform(0),clB:T.uniform(0),clDim:T.uniform(0),motion:T.uniform(reduce?0:1),glow:T.uniform(1)});
     // Schärfentiefe: wird stärker, je näher die Kamera an einen Punkt heranzoomt
     try{
       const{dof}=await import('three/addons/tsl/display/DepthOfFieldNode.js');
@@ -331,7 +331,9 @@ function makeMaterial(posAttr,tAttr){
   disc.positionNode=pos;
   // Mindestgröße ca. 1,6 px, damit Punkte auch aus großer Entfernung sichtbar bleiben
   const minS=dist.mul(U.pxw).mul(1.6);
-  disc.scaleNode=float(SIZE).max(minS).mul(appear).mul(isH.select(U.hScale,float(1)));
+  // Höchstgröße auf dem Bildschirm: nahe Scheiben wachsen beim Reinzoomen nicht mehr mit und verdecken sich weniger
+  const maxS=dist.mul(U.pxw).mul(U.maxPx);
+  disc.scaleNode=float(SIZE).min(maxS).max(minS).mul(appear).mul(isH.select(U.hScale,float(1)));
   disc.colorNode=Fn(()=>{
     const k=isH.select(float(1),mix(float(.012),float(1),fade.mul(fade).mul(fade)).mul(float(1).sub(U.dim.mul(.75))).mul(U.bright).mul(clK));
     return vec4(vec3(k),1);
@@ -340,7 +342,7 @@ function makeMaterial(posAttr,tAttr){
   const halo=new THREE.SpriteNodeMaterial();
   halo.transparent=true;halo.depthWrite=false;halo.blending=THREE.AdditiveBlending;
   halo.positionNode=pos;
-  halo.scaleNode=float(SIZE*1.9).max(minS.mul(1.9)).mul(appear).mul(isH.select(U.hScale,float(1)));
+  halo.scaleNode=float(SIZE*1.9).min(maxS.mul(1.9)).max(minS.mul(1.9)).mul(appear).mul(isH.select(U.hScale,float(1)));
   halo.colorNode=vec3(1,1,1);
   halo.opacityNode=float(1).sub(smoothstep(.5,1,r)).pow(2).mul(isH.select(float(.35),fade.mul(fade).mul(fade).mul(.06).mul(float(1).sub(U.dim.mul(.75))).mul(clK)));
   return[disc,halo];
