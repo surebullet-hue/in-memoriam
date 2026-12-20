@@ -648,22 +648,25 @@ function closeStory(){
   if(saved){fly={t:performance.now(),dur:reduce?1:1500,p0:camera.position.clone(),p1:saved.p,a0:controls.target.clone(),a1:saved.t};controls.enabled=false}
   saved=null;
 }
-function resetStory(){if(typeof slideAnim!=='undefined'&&slideAnim){slideAnim.cancel();slideAnim=null}openS=-1;if(U.sOpen){U.sOpen.value=-1;U.hScale.value=2.4}document.body.classList.remove('storymode');$('sdim').classList.remove('on');$('story').classList.remove('on')}
+function resetStory(){if(typeof slideAnim!=='undefined'&&slideAnim){slideAnim.cancel();slideAnim=null}if(typeof slideClone!=='undefined'&&slideClone){slideClone.remove();slideClone=null}openS=-1;if(U.sOpen){U.sOpen.value=-1;U.hScale.value=2.4}document.body.classList.remove('storymode');$('sdim').classList.remove('on');$('story').classList.remove('on')}
 $('s-close').addEventListener('click',closeStory);
 // Wechsel zwischen Geschichten: alter Block gleitet in Blickrichtung hinaus, neuer kommt von der anderen Seite herein
-let slideAnim=null;
+let slideAnim=null,slideClone=null;
 function slideStory(k,dir){
-  const box=document.querySelector('#story .sbox');
+  const box=document.querySelector('#story .sbox'),st=$('story');
   if(reduce||!box.animate){fillStory(k);return}
-  if(slideAnim)slideAnim.cancel();
-  const d=90*dir;
-  slideAnim=box.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-d}px)`,opacity:0}],{duration:320,easing:'cubic-bezier(.55,0,.75,.2)',fill:'forwards'});
-  slideAnim.onfinish=()=>{
-    fillStory(k);
-    const img=box.querySelector('.ph img'),go=()=>{slideAnim=box.animate([{transform:`translateX(${d}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:620,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'})};
-    // kurz auf das Foto warten, damit es nicht nachträglich hineinspringt
-    if(img&&!img.complete){let done=false;const f=()=>{if(!done){done=true;go()}};img.addEventListener('load',f,{once:true});img.addEventListener('error',f,{once:true});setTimeout(f,350)}else go();
-  };
+  if(slideAnim){slideAnim.finish();slideAnim=null}
+  if(slideClone){slideClone.remove();slideClone=null}
+  // Kopie des alten Blocks fährt aus dem Bild, der echte Block bekommt den neuen Inhalt und fährt gleichzeitig herein
+  const r=box.getBoundingClientRect(),sr=st.getBoundingClientRect(),cl=box.cloneNode(true);
+  cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));cl.querySelector('.sclose')?.remove();
+  Object.assign(cl.style,{position:'absolute',left:(r.left-sr.left)+'px',top:(r.top-sr.top)+'px',width:r.width+'px',height:r.height+'px',margin:'0',pointerEvents:'none'});
+  cl.setAttribute('aria-hidden','true');st.append(cl);slideClone=cl;
+  fillStory(k);
+  const w=innerWidth,o={duration:900,easing:'cubic-bezier(.65,0,.35,1)'};
+  cl.animate([{transform:'translateX(0)'},{transform:`translateX(${-dir*w}px)`}],{...o,fill:'forwards'}).onfinish=()=>{cl.remove();if(slideClone===cl)slideClone=null};
+  slideAnim=box.animate([{transform:`translateX(${dir*w}px)`},{transform:'translateX(0)'}],o);
+  slideAnim.onfinish=()=>{slideAnim=null};
 }
 $('s-prev').addEventListener('click',()=>openStory((openS-1+STORIES.length)%STORIES.length,-1));
 $('s-next').addEventListener('click',()=>openStory((openS+1)%STORIES.length,1));
