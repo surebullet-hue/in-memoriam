@@ -249,8 +249,8 @@ body.storymode .foot,body.storymode #labels{opacity:0}
 .sec{position:relative;background:var(--bg);pointer-events:auto}
 header{transition:background .5s}
 body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rgba(5,5,5,0))}
-#gesichter{height:300vh;overflow:hidden}
-#gesichter .intro{position:absolute;left:8vw;top:14vh;max-width:520px;z-index:20}
+#gesichter{height:310vh;overflow:hidden}
+#gesichter .intro{position:absolute;left:0;right:0;top:16vh;margin:0 auto;max-width:min(1200px,86vw);text-align:center;z-index:20}
 #gesichter .intro h2{margin:0;font-weight:600;font-size:clamp(40px,5vw,76px);line-height:1;letter-spacing:-.02em}
 #gesichter .intro p{margin:18px 0 0;color:var(--w2);font-size:17px;line-height:1.55}
 .fp{position:absolute;margin:0;cursor:pointer;will-change:transform}
@@ -273,7 +273,7 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
 <div id="smooth-wrapper"><div id="smooth-content">
   <div id="hero" aria-hidden="true"></div>
   <section class="sec" id="gesichter" aria-label="Menschen">
-    <div class="intro reveal"><h2>Hinter jedem Punkt ein Mensch</h2><p>Für manche gibt es Namen, Fotos und Geschichten, gesammelt von Organisationen, die Opfer einzeln erfassen. Ein Klick öffnet die Geschichte.</p></div>
+    <div class="intro reveal"><h2>Hinter jedem Punkt ein Mensch</h2></div>
     <div id="faces"></div>
   </section>
   <section class="sec txt" id="projekt" aria-label="Das Projekt">
@@ -546,11 +546,13 @@ function buildFaces(){
   const ok=STORIES.map((s,k)=>s.photo?k:-1).filter(k=>k>=0);if(!ok.length)return;
   const pick=[];for(let i=0;i<10&&i<ok.length;i++)pick.push(ok[Math.round(i*(ok.length-1)/Math.max(1,Math.min(10,ok.length)-1))]);
   // Positionen: locker verteilt, Tiefe d bestimmt Größe, Helligkeit und Parallax
-  const slots=[[6,40,1],[57,30,.82],[31,80,1.15],[74,98,.9],[7,132,.86],[45,142,1.1],[77,178,1],[22,198,.82],[56,226,.92],[11,252,1.05]];
+  const slots=[[8,48,1],[60,44,.82],[31,92,1.15],[74,108,.9],[7,142,.86],[45,152,1.1],[77,188,1],[22,208,.82],[56,236,.92],[11,262,1.05]];
   const figs=[];
   // nicht über den rechten Rand hinaus
-  const place=(f,x)=>{const w=f.offsetWidth,W=innerWidth;f.style.left=Math.max(W*.03,Math.min(W*x/100,W*.97-w))+'px'};
-  addEventListener('resize',()=>figs.forEach(o=>place(o.f,o.x)));
+  const place=(f,x,y)=>{const w=f.offsetWidth,W=innerWidth;f.style.left=Math.max(W*.03,Math.min(W*x/100,W*.97-w))+'px';
+    // nie in die Überschrift hineinragen
+    const it=document.querySelector('#gesichter .intro'),minTop=it?it.offsetTop+it.offsetHeight+innerHeight*.08:0;f.style.top=Math.max(innerHeight*y/100,minTop)+'px'};
+  addEventListener('resize',()=>figs.forEach(o=>place(o.f,o.x,o.y)));
   pick.forEach((k,n)=>{const s=STORIES[k],[x,y,d]=slots[n%slots.length];
     const f=document.createElement('figure');f.className='fp';f.style.left=x+'vw';f.style.top=y+'vh';f.style.zIndex=Math.round(d*10);
     const fi=document.createElement('div');fi.className='fi';
@@ -558,13 +560,13 @@ function buildFaces(){
     // Größe nach Fläche statt nach Höhe: Hoch- und Querformate wirken gleich präsent, nichts wird verzerrt
     const L=38*d,fit=()=>{const ar=(img.naturalWidth&&img.naturalHeight)?img.naturalWidth/img.naturalHeight:.8;
       img.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight;img.style.width=`min(${(L*Math.sqrt(ar)).toFixed(1)}vh,30vw)`;img.style.height='auto';
-      requestAnimationFrame(()=>{place(f,x);if(window.ScrollTrigger)ScrollTrigger.refresh()})};
+      requestAnimationFrame(()=>{place(f,x,y);if(window.ScrollTrigger)ScrollTrigger.refresh()})};
     img.style.width=(L*.9).toFixed(1)+'vh';img.addEventListener('load',fit,{once:true});if(img.complete&&img.naturalWidth)fit();
     const br=.68+.32*Math.min(1,(d-.8)/.35);img.style.filter=`brightness(${br.toFixed(2)})`;
     const cap=document.createElement('figcaption');cap.textContent=s.name;const sp=document.createElement('span');sp.textContent=[s.country,s.date?fmtDate(s.date):''].filter(Boolean).join(' · ');cap.append(sp);
     fi.append(img,cap);f.append(fi);box.append(f);
     f.addEventListener('click',()=>openStoryFromPage(k));
-    figs.push({f,fi,d,x});
+    figs.push({f,fi,d,x,y});
   });
   if(!window.gsap)return;
   figs.forEach(({f,fi,d})=>{
