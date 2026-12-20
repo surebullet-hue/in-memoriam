@@ -93,6 +93,7 @@ nav .link:hover{color:var(--w)}
 .card .nm{margin:0 0 6px;font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.01em}
 .card .nm:empty{display:none}
 .card h3{margin:0 0 4px;font-weight:500;font-size:21px;line-height:1.25}
+.card h3 .k{margin-right:10px;font-weight:400;color:var(--w3)}
 .card .co{font-size:18px;line-height:1.3;color:var(--w)}
 .card .co:empty{display:none}
 .card .pl{margin-top:2px;color:var(--w2);font-size:15px;line-height:1.4}
@@ -133,13 +134,14 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 .list b{display:block;font-weight:500;color:var(--w)}
 </style>
 <style>
-.sdim{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 55% 65% at 72% 50%,rgba(5,5,5,.1) 0%,rgba(5,5,5,.7) 50%,rgba(5,5,5,.94) 100%);opacity:0;transition:opacity .9s}
+.sdim{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(5,5,5,.8) 0%,rgba(5,5,5,.93) 60%,rgba(5,5,5,.98) 100%);opacity:0;transition:opacity .9s}
 .sdim.on{opacity:1}
-.story{position:fixed;left:40px;top:50%;width:min(440px,38vw);transform:translate(-14px,-50%);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:4}
-.story.on{opacity:1;transform:translate(0,-50%);pointer-events:auto;transition-delay:.7s}
-.story .ph{width:112px;height:112px;border-radius:50%;border:1px solid var(--w);margin-bottom:28px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.story .ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
-.story .ph:empty::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--w)}
+.story{position:fixed;left:50%;top:50%;width:min(1080px,88vw);max-height:88vh;display:flex;align-items:center;justify-content:center;gap:56px;transform:translate(-50%,-48%);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:4}
+.story.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto;transition-delay:.7s}
+.story .ph{flex:0 1 auto;max-width:44%;display:flex;align-items:center;justify-content:center}
+.story .ph:empty{display:none}
+.story .ph img{display:block;max-width:100%;max-height:72vh;width:auto;height:auto}
+.story .tx{flex:1 1 420px;min-width:0;max-width:480px;max-height:88vh;overflow-y:auto}
 .story h2{margin:0;font-weight:300;font-size:44px;line-height:1.05;letter-spacing:-.01em}
 .story .local{margin-top:8px;color:var(--w3);font-size:15px}
 .story .meta{margin-top:20px;color:var(--w2);font-size:15px}
@@ -159,6 +161,7 @@ body.storymode .foot,body.storymode #labels{opacity:0}
 <div class="sdim" id="sdim"></div>
 <section class="story" id="story" aria-live="polite" aria-label="Geschichte">
   <div class="ph" id="s-ph"></div>
+  <div class="tx">
   <h2 id="s-name"></h2>
   <div class="local" id="s-local"></div>
   <div class="meta" id="s-meta"></div>
@@ -168,6 +171,7 @@ body.storymode .foot,body.storymode #labels{opacity:0}
     <a class="btn pri" id="s-link" target="_blank" rel="noopener">Ganze Geschichte lesen</a>
     <button class="btn" id="s-close">Zurück zur Wolke</button>
     <div class="nav"><span id="s-count"></span><button id="s-prev" aria-label="Vorherige Geschichte">←</button><button id="s-next" aria-label="Nächste Geschichte">→</button></div>
+  </div>
   </div>
 </section>
 
@@ -322,7 +326,7 @@ function makeMaterial(posAttr,tAttr){
   const isH=instanceIndex.toFloat().equal(U.hover);
   // Hover: die Wolke des Landes bleibt hell, alle anderen treten zurück
   const iF=instanceIndex.toFloat(),inCl=iF.greaterThanEqual(U.clA).and(iF.lessThan(U.clB));
-  const clK=inCl.select(float(1),float(1).sub(U.clDim.mul(.72)));
+  const clK=inCl.select(float(1),float(1).sub(U.clDim.mul(.9)));
   const dist=cameraViewMatrix.mul(vec4(pos,1)).xyz.length();
   const fade=float(1).sub(smoothstep(U.near,U.far,dist));
   const r=uv().mul(2).sub(1).length();
@@ -437,11 +441,11 @@ function pickAt(nx,ny,px){
 }
 const fmtDate=s=>{if(!s)return'Datum unbekannt';if(s.length===4)return s;const[y,mo,da]=s.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('de-AT',{day:'numeric',month:'long',year:'numeric'})};
 function clusterOf(i){const o=D.cl.off;let a=0,b=o.length-2;while(a<b){const c=(a+b+1)>>1;if(o[c]<=i)a=c;else b=c-1}return a}
-function setCard(name,date,land,place){$('c-n').textContent=name||'';$('c-h').textContent=date||'';$('c-c').textContent=land||'';$('c-p').textContent=place||''}
+function setCard(name,date,land,place,killed){$('c-n').textContent=name||'';const h=$('c-h');h.textContent=date||'';if(killed&&date){const k=document.createElement('span');k.className='k';k.textContent='Killed';h.prepend(k)}$('c-c').textContent=land||'';$('c-p').textContent=place||''}
 function fillCard(i){
   if(D.test){setCard('','Platzhalter Nr. '+nf(i+1),D.cl.names[clusterOf(i)],'Keine realen Daten');return}
   const e=D.idx[i];
-  setCard('',fmtDate(D.dates[e]),D.cl.names[clusterOf(i)],D.pls[e]||'Ort unbekannt');
+  setCard('',fmtDate(D.dates[e]),D.cl.names[clusterOf(i)],D.pls[e]||'Ort unbekannt',true);
 }
 function placeCard(x,y){
   const c=ui.card,w=c.offsetWidth,h=c.offsetHeight;
@@ -508,7 +512,7 @@ function placeStories(){
   // Ringstärke wächst mit dem Fokus: vorne kräftig, hinten fein
   const inner=fa.mul(-.1).add(.86);
   const ring=smoothstep(inner.sub(.025),inner,r).mul(float(1).sub(smoothstep(.935,.96,r)));
-  const k=U.sOpen.lessThan(0).select(isH.select(float(1),fa.mul(.65).add(.35)),isO.select(float(1),float(.12)));
+  const k=U.sOpen.lessThan(0).select(isH.select(float(1),fa.mul(.65).add(.35)),isO.select(float(0),float(.12)));
   m.opacityNode=ring.mul(k);
   storyMat=m;storyMarks=new THREE.Sprite(m);storyMarks.count=n;storyMarks.frustumCulled=false;storyMarks.renderOrder=5;
   scene.add(storyMarks);$('s-hint').hidden=false;
@@ -521,7 +525,7 @@ function storyAt(mx,my){
   return best;
 }
 function storyTip(k){
-  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',s.country,s.place);ui.card.classList.add('on');
+  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',s.country,s.place,true);ui.card.classList.add('on');
 }
 function fillStory(k){
   const s=STORIES[k];
@@ -531,7 +535,7 @@ function fillStory(k){
   $('s-src').textContent=(s.photo?'Text und Foto: ':'Quelle: ')+[s.source,'Memorial, Every Casualty Counts'].filter(Boolean).join(' · ');
   const a=$('s-link');if(/^https:\/\//.test(s.url||'')){a.href=s.url;a.hidden=false}else a.hidden=true;
   const ph=$('s-ph');ph.replaceChildren();
-  if(s.photo){const img=new Image();img.alt='Foto: '+(s.name||'');img.referrerPolicy='no-referrer';img.style.objectPosition=s.photoPos||'50% 30%';if(s.photoZoom>1){img.style.transform='scale('+s.photoZoom+')';img.style.transformOrigin=s.photoPos||'50% 30%'}img.onerror=()=>img.remove();img.src=s.photo;ph.append(img)}
+  if(s.photo){const img=new Image();img.alt='Foto: '+(s.name||'');img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=s.photo;ph.append(img)}
 }
 function openStory(k){
   if(!SP||k<0)return;
@@ -542,7 +546,7 @@ function openStory(k){
   const i=SP[k],P=new THREE.Vector3(D.P[i*3],D.P[i*3+1],D.P[i*3+2]);
   camera.updateMatrixWorld();
   const dir=camera.position.clone().sub(controls.target).normalize(),right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0).normalize();
-  const dist=9,t1=P.clone().addScaledVector(right,-dist*.3),p1=t1.clone().addScaledVector(dir,dist);
+  const dist=9,t1=P.clone(),p1=t1.clone().addScaledVector(dir,dist);
   fly={t:performance.now(),dur:reduce?1:(first?1900:1300),p0:camera.position.clone(),p1,a0:controls.target.clone(),a1:t1};
   controls.enabled=false;
   U.hScale.value=1;fillStory(k);document.body.classList.add('storymode');$('sdim').classList.add('on');$('story').classList.add('on');
