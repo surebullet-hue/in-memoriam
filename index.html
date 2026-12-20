@@ -136,17 +136,24 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 <style>
 .sdim{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(5,5,5,.8) 0%,rgba(5,5,5,.93) 60%,rgba(5,5,5,.98) 100%);opacity:0;transition:opacity .9s}
 .sdim.on{opacity:1}
-.story{position:fixed;left:50%;top:50%;width:min(1080px,88vw);max-height:88vh;display:flex;align-items:center;justify-content:center;gap:56px;transform:translate(-50%,-48%);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:4}
+.story{position:fixed;left:50%;top:50%;width:min(1080px,88vw);max-height:88vh;display:flex;align-items:center;justify-content:center;gap:96px;transform:translate(-50%,-48%);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:4}
 .story.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto;transition-delay:.7s}
-.story .ph{flex:0 1 auto;max-width:44%;display:flex;align-items:center;justify-content:center}
+.story .ph{flex:0 1 auto;max-width:46%;display:flex;align-items:center;justify-content:center}
 .story .ph:empty{display:none}
-.story .ph img{display:block;max-width:100%;max-height:72vh;width:auto;height:auto}
-.story .tx{flex:1 1 420px;min-width:0;max-width:480px;max-height:88vh;overflow-y:auto}
-.story h2{margin:0;font-weight:300;font-size:44px;line-height:1.05;letter-spacing:-.01em}
+/* Fotos immer gleich hoch, auch kleine werden hochskaliert; Seitenverhältnis bleibt */
+.story .ph img{display:block;height:min(74vh,820px);width:auto;max-width:100%;object-fit:contain}
+.story .tx{flex:1 1 460px;min-width:0;max-width:600px;max-height:88vh;overflow-y:auto}
+.story h2{margin:0;font-weight:600;font-size:88px;line-height:.98;letter-spacing:-.02em}
+.story .kd{margin-top:22px;font-size:21px;font-weight:500}
+.story .kd span{margin-right:10px;font-weight:400;color:var(--w3)}
+.story .src a{color:inherit}
+.sclose{position:fixed;top:24px;right:28px;width:48px;height:48px;border:0;background:none;color:var(--w);font-size:30px;line-height:1;cursor:pointer;z-index:6;opacity:0;pointer-events:none;transition:opacity .6s}
+body.storymode .sclose{opacity:1;pointer-events:auto;transition-delay:.7s}
+.sclose:hover{color:var(--w2)}
 .story .local{margin-top:8px;color:var(--w3);font-size:15px}
 .story .meta{margin-top:20px;color:var(--w2);font-size:15px}
 .story p{margin:16px 0 0;font-size:17px;line-height:1.55;color:var(--w2)}
-.story .src{margin-top:18px;font-size:13px;color:var(--w3)}
+.story .src{display:block;margin-top:18px;font-size:13px;color:var(--w3)}
 .story .acts{display:flex;gap:8px;margin-top:28px;flex-wrap:wrap;align-items:center}
 .story a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .story .nav{flex-basis:100%;display:flex;gap:6px;align-items:center;margin-top:10px}
@@ -159,17 +166,17 @@ body.storymode .foot,body.storymode #labels{opacity:0}
 #s-hint[hidden]{display:none}
 </style>
 <div class="sdim" id="sdim"></div>
+<button class="sclose" id="s-close" aria-label="Geschichte schließen">×</button>
 <section class="story" id="story" aria-live="polite" aria-label="Geschichte">
   <div class="ph" id="s-ph"></div>
   <div class="tx">
   <h2 id="s-name"></h2>
   <div class="local" id="s-local"></div>
+  <div class="kd" id="s-kd"></div>
   <div class="meta" id="s-meta"></div>
   <p id="s-text"></p>
   <div class="src" id="s-src"></div>
   <div class="acts">
-    <a class="btn pri" id="s-link" target="_blank" rel="noopener">Ganze Geschichte lesen</a>
-    <button class="btn" id="s-close">Zurück zur Wolke</button>
     <div class="nav"><span id="s-count"></span><button id="s-prev" aria-label="Vorherige Geschichte">←</button><button id="s-next" aria-label="Nächste Geschichte">→</button></div>
   </div>
   </div>
@@ -530,10 +537,12 @@ function storyTip(k){
 function fillStory(k){
   const s=STORIES[k];
   $('s-name').textContent=s.name||'';$('s-local').textContent=s.nameLocal||'';
-  $('s-meta').textContent=[s.age?s.age+' Jahre':'',[s.place,s.country].filter(Boolean).join(', '),s.date?fmtDate(s.date):''].filter(Boolean).join(' · ');
+  const kd=$('s-kd');kd.replaceChildren();if(s.date){const k=document.createElement('span');k.textContent='Killed';kd.append(k,fmtDate(s.date))}
+  $('s-meta').textContent=[s.age?s.age+' Jahre':'',[s.place,s.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   $('s-text').textContent=s.text||'';$('s-count').textContent=(k+1)+' / '+STORIES.length;
-  $('s-src').textContent=(s.photo?'Text und Foto: ':'Quelle: ')+[s.source,'Memorial, Every Casualty Counts'].filter(Boolean).join(' · ');
-  const a=$('s-link');if(/^https:\/\//.test(s.url||'')){a.href=s.url;a.hidden=false}else a.hidden=true;
+  // Quelle bleibt sichtbar und verlinkt auf die Originalgeschichte
+  const st=(s.photo?'Text und Foto: ':'Quelle: ')+[s.source,'Memorial, Every Casualty Counts'].filter(Boolean).join(' · '),src=$('s-src');
+  if(/^https:\/\//.test(s.url||'')){const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=st;src.replaceChildren(a)}else src.textContent=st;
   const ph=$('s-ph');ph.replaceChildren();
   if(s.photo){const img=new Image();img.alt='Foto: '+(s.name||'');img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=s.photo;ph.append(img)}
 }
