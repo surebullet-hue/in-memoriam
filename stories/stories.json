@@ -1,6 +1,35 @@
 {
-  "info": "Kuratierte Geschichten aus Memorial (memorial.everycasualty.org), Every Casualty Counts und Casualty Recorders Network. Texte sind eigene Kurzfassungen, die vollständige Geschichte liegt unter url. photo: Bild-URL von Memorial (wird von dort geladen) oder nach Freigabe eine lokale Kopie in stories/photos/. photoPos: Bildausschnitt im Kreis (CSS object-position), photoZoom: optionaler Zoom auf diesen Punkt (z. B. 2 bei Ganzkörperfotos). Leeres photo = Kreis mit Punkt. match = Ländernamen, mit denen der Punkt in der passenden Wolke gesucht wird (UCDP- und ACLED-Schreibweisen).",
+  "info": "Kuratierte Geschichten aus Memorial (memorial.everycasualty.org), Every Casualty Counts und Casualty Recorders Network. Texte sind eigene Kurzfassungen, die vollständige Geschichte liegt unter url. photo: Bild-URL in voller Auflösung von Memorial (wird von dort geladen) oder nach Freigabe eine lokale Kopie in stories/photos/; es wird im Originalformat gezeigt. match = Ländernamen, mit denen der Punkt in der passenden Wolke gesucht wird (UCDP-Schreibweise oder deutscher Wolkenname; '| israel' trifft nur die Wolke Israel).",
   "stories": [
+    {
+      "id": "eulices-perdomo-cerquera",
+      "name": "Eulices Perdomo Cerquera",
+      "date": "2024-01-02",
+      "place": "Puerto Guzmán, Putumayo",
+      "country": "Kolumbien",
+      "match": [
+        "colombia"
+      ],
+      "text": "Landarbeiter und Vater von vier Kindern, die er immer wieder ermutigte, zu lernen. Er starb durch eine Landmine, als er auf dem Hof seiner Familie arbeitete.",
+      "source": "Campaña Colombiana Contra Minas",
+      "url": "https://memorial.everycasualty.org/people/eulices-perdomo-cerquera/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/07/Eulices-Perdomo-Cerquera.jpg"
+    },
+    {
+      "id": "mohammad-ali-r",
+      "name": "Mohammad Ali R",
+      "nameLocal": "محمد علی",
+      "date": "2024-01-06",
+      "place": "Kabul",
+      "country": "Afghanistan",
+      "match": [
+        "afghan"
+      ],
+      "text": "Arbeitete in einer Druckerei im Westen Kabuls und versorgte seine Eltern und zwei Schwestern. Am Abend des 6. Jänner kam er nicht nach Hause. Bei einer Explosion in seinem Viertel wurde er schwer verletzt und starb in der Nacht im Spital.",
+      "source": "Afghanistan Human Rights and Democracy Organization (AHRDO)",
+      "url": "https://memorial.everycasualty.org/people/mohammad-ali-r/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Mohammad-Ali-R.jpg"
+    },
     {
       "id": "volodymyr-prenko",
       "name": "Volodymyr Prenko",
@@ -15,26 +44,23 @@
       "text": "Fahrer und leidenschaftlicher Autoschrauber. Nach einem Angriff auf Kyjiw brachte er seine Frau, seine Schwiegermutter und seinen Sohn aus dem brennenden Haus in Sicherheit. Er starb fünf Tage später an seinen Verletzungen.",
       "source": "Ukraine Memorial Platform",
       "url": "https://memorial.everycasualty.org/people/volodymyr-prenko/",
-      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Volodymyr-Prenko.jpg",
-      "photoPos": "50% 25%"
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Volodymyr-Prenko.jpg"
     },
     {
-      "id": "oleksii-halonka",
-      "name": "Oleksii Halonka",
-      "nameLocal": "Олексій Галонка",
-      "age": 72,
-      "date": "2025-01-03",
-      "place": "Tschernihiw",
-      "country": "Ukraine",
+      "id": "karam-saridar",
+      "name": "Karam Saridar",
+      "nameLocal": "كارم ساريدار",
+      "age": 37,
+      "date": "2024-01-15",
+      "place": "Erbil",
+      "country": "Irak",
       "match": [
-        "ukraine"
+        "iraq"
       ],
-      "text": "Philologe und Dozent, der bis zuletzt unterrichtete und an einer Schule ein Theater gründete. Nachdem sein Haus 2022 abgebrannt war, blieb er und richtete sich eine Sommerküche ein. Er starb in seinem Hof.",
-      "source": "Ukraine Memorial Platform",
-      "url": "https://memorial.everycasualty.org/people/oleksii-halonka/",
-      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0103-UMP-Oleksii-Halonka-576x1024.jpg",
-      "photoPos": "51% 13%",
-      "photoZoom": 2.4
+      "text": "In Mossul geboren und in England aufgewachsen, studierte Wirtschaft und gründete eine Möbelmanufaktur. Er starb, als Raketen das Wohnhaus eines Freundes in Erbil trafen, zusammen mit dem Freund, dessen kleiner Tochter und der Haushälterin.",
+      "source": "Familie Saridar, Dr. Lily Hamourtziadou",
+      "url": "https://memorial.everycasualty.org/people/karam-saridar/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Karam-Saridar.jpg"
     },
     {
       "id": "ramzi-abu-sahloul",
@@ -51,70 +77,37 @@
       "text": "Kleiderhändler und Familienvater. Mit seiner Familie nahm er rund 300 Vertriebene in seinen Häusern auf. Er wurde erschossen, als er unter einer weißen Fahne zu seiner Mutter und seinem Bruder gelangen wollte.",
       "source": "We Are Not Numbers, mit Recherche von ECC",
       "url": "https://memorial.everycasualty.org/people/ramzi-abu-sahloul/",
-      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Ramzi-Abu-Sahloul-e1759928951666-243x300.jpg",
-      "photoPos": "52% 20%",
-      "photoZoom": 1.5
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Ramzi-Abu-Sahloul-e1759928951666.jpg"
     },
     {
-      "id": "asha-hassan-warsame",
-      "name": "Asha Hassan Warsame",
-      "nameLocal": "Caasha Xasan Warsame",
-      "age": 28,
-      "date": "2024-01-10",
-      "place": "Afgoye",
-      "country": "Somalia",
+      "id": "tetiana-doroshenko",
+      "name": "Tetiana Doroshenko",
+      "nameLocal": "Тетяна Дорошенко",
+      "date": "2024-01-23",
+      "place": "Charkiw",
+      "country": "Ukraine",
       "match": [
-        "somalia"
+        "ukraine"
       ],
-      "text": "Sie verkaufte Obst und Gemüse auf dem Markt von Afgoye und ernährte damit ihre fünfköpfige Familie. Sie starb bei einem Anschlag auf diesen Markt, während sie wie jeden Tag arbeitete.",
-      "source": "Somali Human Rights Association (SOHRA)",
-      "url": "https://memorial.everycasualty.org/people/asha-hassan-warsame/",
-      "photo": null
+      "text": "Tierfreundin und Sportlerin, die mit ihrem Mann Bogenschießen ging und sich in einer Nachbarschaftsgruppe engagierte. Als Raketen mehrere Wohnhäuser in Charkiw trafen, wurde ihr Mann aus den Trümmern gerettet. Tetiana starb an Ort und Stelle.",
+      "source": "Ukraine Memorial Platform",
+      "url": "https://memorial.everycasualty.org/people/tetiana-doroshenko/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Tetiana-Doroshenko.jpg"
     },
     {
-      "id": "eulices-perdomo-cerquera",
-      "name": "Eulices Perdomo Cerquera",
-      "date": "2024-01-02",
-      "place": "Puerto Guzmán, Putumayo",
-      "country": "Kolumbien",
+      "id": "radi-ahmed-awad-alayan",
+      "name": "Radi Ahmed Awad Alayan",
+      "nameLocal": "راضي أحمد عوض عليان",
+      "date": "2024-02-06",
+      "place": "Tuban, Lahidsch",
+      "country": "Jemen",
       "match": [
-        "colombia"
+        "yemen"
       ],
-      "text": "Landarbeiter und Vater von vier Kindern, die er immer wieder ermutigte, zu lernen. Er starb durch eine Landmine, als er auf dem Hof seiner Familie arbeitete.",
-      "source": "Campaña Colombiana Contra Minas",
-      "url": "https://memorial.everycasualty.org/people/eulices-perdomo-cerquera/",
-      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/07/Eulices-Perdomo-Cerquera-300x278.jpg",
-      "photoPos": "50% 30%"
-    },
-    {
-      "id": "jean-woody-vilmont",
-      "name": "Jean Woody Vilmont",
-      "date": "2024-01-05",
-      "place": "Delmas, Port-au-Prince",
-      "country": "Haiti",
-      "match": [
-        "haiti"
-      ],
-      "text": "Er arbeitete bei der Kriminalpolizei in der Abteilung für Finanz- und Wirtschaftsdelikte. Am Abend des 5. Januar wurde er in Delmas erschossen.",
-      "source": "Défenseurs Plus, mit Recherche von ECC",
-      "url": "https://memorial.everycasualty.org/people/jean-woody-vilmont/",
-      "photo": null
-    },
-    {
-      "id": "aninyasi-abule",
-      "name": "Aninyasi Abule",
-      "age": 44,
-      "date": "2024-02-16",
-      "place": "Zigbi, Haut-Uele",
-      "country": "DR Kongo",
-      "match": [
-        "dr congo",
-        "democratic republic of congo"
-      ],
-      "text": "Markthändler aus Isiro, der mit Fischern und Jägern handelte. Bei einem Überfall auf ihr Lager in Zigbi wurde er schwer verletzt. Seine Begleiter brachten ihn zur Bestattung nach Isiro zurück.",
-      "source": "Crisis Tracker",
-      "url": "https://memorial.everycasualty.org/people/aninyasi-abule/",
-      "photo": null
+      "text": "Arbeitete als Träger auf einem Markt in Tuban und ernährte damit seine Familie. Obwohl ihm gedroht worden war, kehrte er zur Arbeit zurück, weil die Familie den Lohn brauchte. An einem Kontrollpunkt wurde er angeschossen und starb sechs Tage später im Spital.",
+      "source": "Mwatana",
+      "url": "https://memorial.everycasualty.org/people/radi-ahmed-awad-alayan/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Radi-Ahmed-Awad-Alayan-e1759831233911.jpg"
     },
     {
       "id": "damte-asegidew",
@@ -130,8 +123,22 @@
       "text": "Bauer, Vater von vier Kindern und in seiner Gemeinde hoch geachtet. Er wurde erschossen, als er mit Nachbarn an einem Saal für seine Kirche baute.",
       "source": "Amhara Association of America",
       "url": "https://memorial.everycasualty.org/people/damte-asegidew/",
-      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Damte-Asegidew-271x300.jpg",
-      "photoPos": "50% 25%"
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Damte-Asegidew.jpg"
+    },
+    {
+      "id": "khaled-bilal",
+      "name": "Khaled Bilal",
+      "nameLocal": "خالد بلال",
+      "date": "2024-03-02",
+      "place": "El Fasher, Nord-Darfur",
+      "country": "Sudan",
+      "match": [
+        "sudan"
+      ],
+      "text": "Journalist und Medienleiter in El Fasher, Vater und Mitglied der Journalistengewerkschaft. Er berichtete weiter über das Leben der Zivilbevölkerung, als der Krieg näher kam. In der Nacht des 2. März wurde er in seinem Haus erschossen.",
+      "source": "Darfur Network for Human Rights",
+      "url": "https://memorial.everycasualty.org/people/khaled-bilal/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Khaled-Bilal.jpg"
     },
     {
       "id": "arifa-haydar-jammo",
@@ -147,25 +154,7 @@
       "text": "Sie lebte im Dorf Kabashin. Ein Geschoss traf den Bus, mit dem sie das Dorf verlassen wollte. Sechs weitere Menschen wurden verletzt, drei davon Kinder.",
       "source": "Syrian Network for Human Rights (SNHR)",
       "url": "https://memorial.everycasualty.org/people/arifa-haydar-jammo/",
-      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Arifa-Haydar-Jammo.jpg",
-      "photoPos": "44% 9%",
-      "photoZoom": 2.0
-    },
-    {
-      "id": "musa-mohamed-musa",
-      "name": "Musa Mohamed Musa",
-      "nameLocal": "موسى محمد موسى",
-      "age": 49,
-      "date": "2024-03-14",
-      "place": "Al-Hadra, Südkordofan",
-      "country": "Sudan",
-      "match": [
-        "sudan"
-      ],
-      "text": "Lehrer, der fest an die Kraft der Bildung glaubte. Er starb zusammen mit einer weiteren Lehrkraft und elf Schülerinnen und Schülern, als ihre Schule bombardiert wurde.",
-      "source": "Darfur Network for Human Rights (DNHR), mit Recherche von ECC",
-      "url": "https://memorial.everycasualty.org/people/musa-mohamed-musa/",
-      "photo": null
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Arifa-Haydar-Jammo.jpg"
     },
     {
       "id": "kyaw-gyi",
@@ -181,8 +170,238 @@
       "text": "Das jüngste von vier Kindern aus Bago. Als Freiwilliger half er Kindern in Konfliktgebieten. Sein Team erinnert sich an ihn als den, der alle zum Lachen brachte.",
       "source": "Free Burma Rangers",
       "url": "https://memorial.everycasualty.org/people/kyaw-gyi/",
-      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Kyaw-Gyi-203x300.jpg",
-      "photoPos": "50% 25%"
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Kyaw-Gyi.jpg"
+    },
+    {
+      "id": "nina-shoptenko",
+      "name": "Nina Shoptenko",
+      "nameLocal": "Ніна Шоптенко",
+      "age": 77,
+      "date": "2024-04-26",
+      "place": "Bilopillja",
+      "country": "Ukraine",
+      "match": [
+        "ukraine"
+      ],
+      "text": "Arbeitete in einer Maschinenfabrik und später in einer Wurstküche, in der Pension widmete sie sich Haus und Familie. Sie wollte einen Reisepass beantragen, um ihren Enkel im Ausland zu besuchen. Sie starb beim Beschuss von Bilopillja.",
+      "source": "Ukraine Memorial Platform",
+      "url": "https://memorial.everycasualty.org/people/nina-shoptenko/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Nina-Shoptenko.jpg"
+    },
+    {
+      "id": "gangiyo-dieudonne-mbolifue",
+      "name": "Gangiyo Dieudonné Mbolifue",
+      "age": 23,
+      "date": "2024-07-08",
+      "place": "Banda, Bas-Uele",
+      "country": "DR Kongo",
+      "match": [
+        "dr congo"
+      ],
+      "text": "Kleinhändler in Banda, der sich liebevoll um seine Eltern kümmerte. Auf dem Weg zum Markt in Pasi wurde er überfallen, erschossen und ausgeraubt. Andere Händler fanden ihn und begruben ihn in Pasi.",
+      "source": "Crisis Tracker",
+      "url": "https://memorial.everycasualty.org/people/gangiyo-dieudonne-mbolifue/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Gangiyo-Dieudonne-Mbolifue-e1759925382337.jpg"
+    },
+    {
+      "id": "lamar-deeb",
+      "name": "Lamar Deeb",
+      "nameLocal": "لمار ديب",
+      "date": "2024-07-31",
+      "place": "Rafah, Gazastreifen",
+      "country": "Palästinensische Gebiete",
+      "match": [
+        "palästinensische gebiete",
+        "palestin"
+      ],
+      "text": "Wollte Krankenschwester werden und die Welt sehen, filmte ihren Alltag für ihren YouTube-Kanal. Als ihr Haus 28 vertriebenen Familien Zuflucht bot, unterhielt sie die Kinder mit Spielen und Liedern. Sie starb, als ein Geschoss das Zelt ihrer Familie traf.",
+      "source": "We Are Not Numbers",
+      "url": "https://memorial.everycasualty.org/people/lamar-deeb/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Lamar-Deeb.jpg"
+    },
+    {
+      "id": "yasmina-nassar",
+      "name": "Yasmina Nassar",
+      "nameLocal": "ياسمينة نصار",
+      "age": 6,
+      "date": "2024-09-23",
+      "place": "Nabatieh",
+      "country": "Libanon",
+      "match": [
+        "lebanon"
+      ],
+      "text": "Lebte mit ihren Eltern und ihrer Schwester Fatima in Nabatieh. Ein Luftangriff traf das Haus der Familie, Yasmina, Fatima und ihre Mutter starben. Später wurde ein Zettel bekannt, auf den sie geschrieben hatte, sie wünsche sich, dass ihre Familie im Krieg sicher bleibt.",
+      "source": "Airwars",
+      "url": "https://memorial.everycasualty.org/people/yasmina-nassar/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Yasmina-Nassar.jpg"
+    },
+    {
+      "id": "revital-bronstein",
+      "name": "Revital Bronstein",
+      "nameLocal": "רבית ברונשטיין",
+      "age": 24,
+      "date": "2024-10-01",
+      "place": "Tel Aviv-Jaffa",
+      "country": "Israel",
+      "match": [
+        "| israel"
+      ],
+      "text": "Studierte Informatik, zeichnete Comics unter dem Namen Navy Bird und gehörte Comic-Kollektiven in Israel und London an. Am Morgen schickte sie ihre neueste Arbeit an einen Verlag. Auf dem Heimweg wurde sie bei einem Angriff an einer Straßenbahnhaltestelle in Jaffa getötet.",
+      "source": "B'Tselem",
+      "url": "https://memorial.everycasualty.org/people/revital-bronstein/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/0110-Revital-Bronstein.jpg"
+    },
+    {
+      "id": "amun-abdullahi-mohamed",
+      "name": "Amun Abdullahi Mohamed",
+      "nameLocal": "Amun Cabdullaahi Maxamed",
+      "age": 49,
+      "date": "2024-10-18",
+      "place": "Afgoye, Unter-Shabelle",
+      "country": "Somalia",
+      "match": [
+        "somalia"
+      ],
+      "text": "Preisgekrönte Investigativjournalistin, die in Schweden Asyl fand und später in ihr Dorf zurückkehrte. Dort baute sie Hirse und Wassermelonen an und gab Menschen Arbeit. Auf dem Weg zu ihrem Feld wurde sie erschossen.",
+      "source": "Somali Journalists Syndicate",
+      "url": "https://memorial.everycasualty.org/people/amun-abdullahi-mohamed/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Amun-Abdullahi-Mohamed.jpg"
+    },
+    {
+      "id": "mahmoud-khaled-al-aliwi",
+      "name": "Mahmoud Khaled al-Aliwi",
+      "nameLocal": "محمود خالد العليوي",
+      "age": 19,
+      "date": "2024-10-22",
+      "place": "Hama",
+      "country": "Syrien",
+      "match": [
+        "syria"
+      ],
+      "text": "Floh als Kind mit seinem Vater in den Libanon und arbeitete dort mit ihm in der Landwirtschaft. Als die Angriffe im Libanon zunahmen, wollten beide in ihr Dorf in Idlib zurückkehren. Unterwegs wurden sie festgenommen, elf Tage später erhielt der Vater Mahmouds Leichnam.",
+      "source": "Syrian Network for Human Rights",
+      "url": "https://memorial.everycasualty.org/people/mahmoud-khaled-al-aliwi/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Mahmoud-Khaled-al-Aliwi.jpg"
+    },
+    {
+      "id": "frida-joko",
+      "name": "Frida Joko",
+      "date": "2024-10-26",
+      "place": "",
+      "country": "Kamerun",
+      "match": [
+        "cameroon"
+      ],
+      "text": "War im Finanzamt tätig und engagierte sich nach ihrer Pensionierung in ihrer Gemeinde. Am Abend des 26. Oktober wurde sie vor ihrem Haus entführt. Zwei Tage später wurde sie tot aufgefunden.",
+      "source": "ACAT",
+      "url": "https://memorial.everycasualty.org/people/frida-joko/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/08/Frida-Joko-e1759923319982.jpg"
+    },
+    {
+      "id": "adama-aime",
+      "name": "Adama Aimé",
+      "date": "2024-12-03",
+      "place": "Zemio, Haut-Mbomou",
+      "country": "Zentralafrikanische Republik",
+      "match": [
+        "central african"
+      ],
+      "text": "Pensionierter Lehrer, Viertelvorsteher und seit 2016 im Friedenskomitee von Zemio. Er liebte Bücher und sagte, sein großer Kampf sei es, Zemio zu einem Ort des Friedens für alle zu machen. Er wurde entführt und später tot aufgefunden.",
+      "source": "Crisis Tracker",
+      "url": "https://memorial.everycasualty.org/people/adama-aime/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2025/10/Adama-Aime.jpg"
+    },
+    {
+      "id": "oleksii-halonka",
+      "name": "Oleksii Halonka",
+      "nameLocal": "Олексій Галонка",
+      "age": 72,
+      "date": "2025-01-03",
+      "place": "Tschernihiw",
+      "country": "Ukraine",
+      "match": [
+        "ukraine"
+      ],
+      "text": "Philologe und Dozent, der bis zuletzt unterrichtete und an einer Schule ein Theater gründete. Nachdem sein Haus 2022 abgebrannt war, blieb er und richtete sich eine Sommerküche ein. Er starb in seinem Hof.",
+      "source": "Ukraine Memorial Platform",
+      "url": "https://memorial.everycasualty.org/people/oleksii-halonka/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0103-UMP-Oleksii-Halonka.jpg"
+    },
+    {
+      "id": "dr-andualem-dagne",
+      "name": "Dr. Andualem Dagne",
+      "date": "2025-02-01",
+      "place": "Bahir Dar",
+      "country": "Äthiopien",
+      "match": [
+        "ethiopia"
+      ],
+      "text": "Chirurg und Leiter der Chirurgie am Tibebe-Ghion-Spezialkrankenhaus, wo er 2018 die erste Operation durchführte. Er träumte von einem modernen Zentrum für Krebschirurgie. Auf der Heimfahrt von der Arbeit wurde er in seinem Auto erschossen.",
+      "source": "Amhara Association of America",
+      "url": "https://memorial.everycasualty.org/people/dr-andualem-dagne/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0201-AAA-Dr-Andualem-Dagne-photo.jpg"
+    },
+    {
+      "id": "benedict-to",
+      "name": "Benedict To",
+      "nameLocal": "ဘီနီဒစ်တို",
+      "date": "2025-02-05",
+      "place": "Moebya, Shan-Staat",
+      "country": "Myanmar",
+      "match": [
+        "myanmar"
+      ],
+      "text": "Junger Sanitäter aus Karenni, von Freunden als klug, fröhlich und begabter Fußballer beschrieben, der neue Helfer anleitete. Er versorgte Verwundete an einer Sammelstelle, als eine Mörsergranate einschlug. Er starb wenige Minuten später.",
+      "source": "Free Burma Rangers",
+      "url": "https://memorial.everycasualty.org/people/benedict-to/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0205-FBR-Benedict-To.jpg"
+    },
+    {
+      "id": "fikiri-mushukyo",
+      "name": "Fikiri Mushukyo",
+      "age": 48,
+      "date": "2025-03-14",
+      "place": "Goma",
+      "country": "DR Kongo",
+      "match": [
+        "dr congo"
+      ],
+      "text": "Traditioneller Vorsteher im Gebiet Masisi und in seiner Gemeinschaft hoch angesehen. Während er krank im Spital in Goma lag, wurde er für einen Soldaten gehalten, schwer misshandelt und wochenlang festgehalten. Drei Tage nach seiner Freilassung starb er an den Verletzungen.",
+      "source": "VPGL",
+      "url": "https://memorial.everycasualty.org/people/fikiri-mushukyo/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0315-VPGL-Fikiri-Mushukyo.png"
+    },
+    {
+      "id": "mansoureh-alikhani",
+      "name": "Mansoureh Alikhani",
+      "nameLocal": "منصوره علی‌خانی",
+      "age": 57,
+      "date": "2025-06-14",
+      "place": "Teheran",
+      "country": "Iran",
+      "match": [
+        "iran"
+      ],
+      "text": "Malerin, die religiöse und kulturelle Tradition mit moderner Ästhetik verband, unterrichtete an Hochschulen und saß in Festivaljurys. In der Nacht des 14. Juni traf ein Luftangriff ihr Wohnhaus in Teheran.",
+      "source": "Airwars",
+      "url": "https://memorial.everycasualty.org/people/mansoureh-alikhani/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0614-Airwars-Mansoura-Alikhani.jpg"
+    },
+    {
+      "id": "tala-houssam-al-shoufi",
+      "name": "Tala Houssam al-Shoufi",
+      "nameLocal": "تالا حسام الشوفي",
+      "age": 15,
+      "date": "2025-07-15",
+      "place": "as-Suwaida",
+      "country": "Syrien",
+      "match": [
+        "syria"
+      ],
+      "text": "Wollte Psychiaterin werden, um Menschen in Not zu helfen. Sie malte, sang im Chor, brachte sich selbst Gitarre bei und gewann 2023 einen Kurzgeschichtenpreis. Auf der Rückfahrt nach as-Suwaida wurde das Auto der Familie beschossen, eine Kugel traf Tala.",
+      "source": "Violations Documentation Centre",
+      "url": "https://memorial.everycasualty.org/people/tala-houssam-al-shoufi/",
+      "photo": "https://memorial.everycasualty.org/wp-content/uploads/2026/10/0716-%E2%80%8E%E2%81%A8VDC-SCMTala-Al-Shoufi%E2%81%A9-1.jpeg"
     }
   ]
 }

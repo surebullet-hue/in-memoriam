@@ -136,8 +136,9 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 <style>
 .sdim{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(5,5,5,.8) 0%,rgba(5,5,5,.93) 60%,rgba(5,5,5,.98) 100%);opacity:0;transition:opacity .9s}
 .sdim.on{opacity:1}
-.story{position:fixed;left:50%;top:50%;width:min(1080px,88vw);max-height:88vh;display:flex;align-items:center;justify-content:center;gap:96px;transform:translate(-50%,-48%);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:4}
+.story{position:fixed;left:50%;top:50%;width:min(1080px,88vw);max-height:88vh;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-48%);opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;z-index:4}
 .story.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto;transition-delay:.7s}
+.story .sbox{position:relative;display:flex;align-items:center;gap:96px;max-width:100%}
 .story .ph{flex:0 1 auto;max-width:46%;display:flex;align-items:center;justify-content:center}
 .story .ph:empty{display:none}
 /* Fotos immer gleich hoch, auch kleine werden hochskaliert; Seitenverhältnis bleibt */
@@ -147,9 +148,10 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 .story .kd{margin-top:22px;font-size:21px;font-weight:500}
 .story .kd span{margin-right:10px;font-weight:400;color:var(--w3)}
 .story .src a{color:inherit}
-.sclose{position:fixed;top:24px;right:28px;width:48px;height:48px;border:0;background:none;color:var(--w);font-size:30px;line-height:1;cursor:pointer;z-index:6;opacity:0;pointer-events:none;transition:opacity .6s}
-body.storymode .sclose{opacity:1;pointer-events:auto;transition-delay:.7s}
-.sclose:hover{color:var(--w2)}
+/* Schließen direkt an der oberen rechten Ecke des Bild-Text-Blocks */
+.sclose{position:absolute;top:-6px;right:-64px;width:48px;height:48px;border:1px solid var(--w4);border-radius:50%;background:none;color:var(--w);font-size:24px;line-height:1;cursor:pointer;transition:border-color .2s}
+.sclose:hover{border-color:var(--w)}
+
 .story .local{margin-top:8px;color:var(--w3);font-size:15px}
 .story .meta{margin-top:20px;color:var(--w2);font-size:15px}
 .story p{margin:16px 0 0;font-size:17px;line-height:1.55;color:var(--w2)}
@@ -166,8 +168,9 @@ body.storymode .foot,body.storymode #labels{opacity:0}
 #s-hint[hidden]{display:none}
 </style>
 <div class="sdim" id="sdim"></div>
-<button class="sclose" id="s-close" aria-label="Geschichte schließen">×</button>
 <section class="story" id="story" aria-live="polite" aria-label="Geschichte">
+  <div class="sbox">
+  <button class="sclose" id="s-close" aria-label="Geschichte schließen">×</button>
   <div class="ph" id="s-ph"></div>
   <div class="tx">
   <h2 id="s-name"></h2>
@@ -178,6 +181,7 @@ body.storymode .foot,body.storymode #labels{opacity:0}
   <div class="src" id="s-src"></div>
   <div class="acts">
     <div class="nav"><span id="s-count"></span><button id="s-prev" aria-label="Vorherige Geschichte">←</button><button id="s-next" aria-label="Nächste Geschichte">→</button></div>
+  </div>
   </div>
   </div>
 </section>
@@ -488,12 +492,12 @@ function placeStories(){
   SP=null;$('s-hint').hidden=true;
   if(!STORIES.length||!D)return;
   const n=STORIES.length,pos=new Float32Array(n*3),used=new Set();SP=new Int32Array(n);
+  let ecl=null;if(!D.test&&D.cos){ecl=new Array(D.events);for(let e=0;e<D.events;e++)ecl[e]=(String(D.cos[e]||'')+' | '+D.cl.names[clusterOf(D.starts[e])]).toLowerCase()}
   STORIES.forEach((s,k)=>{
     let best=-1;
     // passendes Ereignis: gleiches Land, Datum möglichst nah
     if(!D.test&&D.cos){
       const want=(s.match&&s.match.length?s.match:[s.country||'']).map(x=>String(x).toLowerCase()).filter(Boolean),sd=Date.parse(s.date)||0;let bd=Infinity;
-      const ecl=new Array(D.events);for(let e=0;e<D.events;e++)ecl[e]=(String(D.cos[e]||'')+' | '+D.cl.names[clusterOf(D.starts[e])]).toLowerCase();
       for(let e=0;e<D.events;e++){const c=ecl[e];if(!want.some(w=>c.includes(w)))continue;
         const i=D.starts[e];if(used.has(i))continue;const dd=Math.abs((Date.parse(D.dates[e])||0)-sd);if(dd<bd){bd=dd;best=i}}
     }
