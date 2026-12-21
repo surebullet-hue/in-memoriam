@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -48,14 +48,14 @@ nav{display:flex;gap:8px;align-items:center}
 nav .link{background:none;border:0;height:40px;padding:0 14px;color:var(--w2);cursor:pointer;font-size:14px}
 nav .link:hover{color:var(--w)}
 </style>
-<canvas id="gl" aria-label="Dreidimensionale Wolken aus Lichtpunkten, je ein Punkt pro Opfer"></canvas>
+<canvas id="gl" aria-label="Three-dimensional clouds of points of light, one point per victim" data-i18n-aria="a.canvas"></canvas>
 <div class="vig"></div>
 <div id="labels" aria-hidden="true"></div>
 <header>
   <div class="mark"><b>In Memoriam</b></div>
   <nav>
-    <button class="link" data-goto="#projekt">Projekt</button>
-    <button class="link" data-goto="#quellen">Quellen</button>
+    <button class="link" data-goto="#projekt" data-i18n="nav.project">Project</button>
+    <button class="link" data-goto="#quellen" data-i18n="nav.sources">Sources</button>
     <button class="btn" id="tools-btn" data-open="tools" style="margin-left:6px">Tools</button>
   </nav>
 </header>
@@ -78,15 +78,15 @@ nav .link:hover{color:var(--w)}
 <section class="foot">
   <div>
     <div class="count" id="count">0</div>
-    <div class="what" id="what">Renderer wird gestartet …</div>
+    <div class="what" id="what">Starting renderer …</div>
     <div class="per" id="per"></div>
     <div class="src" id="src"></div>
-    <div class="tag" id="tag" hidden>Testmodus · Platzhalter, keine realen Daten</div>
+    <div class="tag" id="tag" hidden data-i18n="tag.test">Test mode · placeholders, no real data</div>
   </div>
   <div class="side">
-    <div><b>1 Punkt = 1 Mensch</b></div>
-    <div>Ziehen zum Drehen · Scrollen zum Zoomen · Klick hält Auswahl</div>
-    <div id="s-hint" hidden><span class="ring"></span>Dokumentierte Geschichte, zum Öffnen klicken</div>
+    <div><b data-i18n="side.one">1 dot = 1 person</b></div>
+    <div data-i18n="side.help">Drag to rotate · Scroll to zoom · Click to keep selection</div>
+    <div id="s-hint" hidden><span class="ring"></span><span data-i18n="side.hint">Documented story, click to open</span></div>
     <div id="status" hidden>–</div>
   </div>
 </section>
@@ -113,7 +113,7 @@ nav .link:hover{color:var(--w)}
 .card.pin .x{display:block}
 </style>
 <div class="card" id="card" role="status" aria-live="polite">
-  <button class="x" id="cardx" aria-label="Auswahl schließen">×</button>
+  <button class="x" id="cardx" aria-label="Close selection" data-i18n-aria="a.closeSel">×</button>
   <img class="th" id="c-img" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true" hidden>
   <div class="cb">
   <div class="nm" id="c-n"></div>
@@ -165,6 +165,8 @@ input[type=range]{width:100%;accent-color:#fff;height:28px}
 .story .ag{margin-top:22px;font-size:21px;font-weight:500;color:var(--w)}
 .story .ag:empty{display:none}
 .story .ag:not(:empty)+.kd{margin-top:6px}
+.panel .lang{gap:8px}
+.panel .lang .btn[aria-pressed="true"]{background:var(--w);color:var(--bg);border-color:var(--w)}
 .story .kd span{margin-right:10px;font-weight:400;color:var(--w3)}
 .story .src a{color:inherit}
 /* Schließen direkt an der oberen rechten Ecke des Bild-Text-Blocks */
@@ -187,9 +189,9 @@ body.storymode .foot,body.storymode #labels{opacity:0}
 #s-hint[hidden]{display:none}
 </style>
 <div class="sdim" id="sdim"></div>
-<section class="story" id="story" aria-live="polite" aria-label="Geschichte">
+<section class="story" id="story" aria-live="polite" aria-label="Story" data-i18n-aria="a.story">
   <div class="sbox">
-  <button class="sclose" id="s-close" aria-label="Geschichte schließen">×</button>
+  <button class="sclose" id="s-close" aria-label="Close story" data-i18n-aria="a.closeStory">×</button>
   <div class="ph" id="s-ph"></div>
   <div class="tx">
   <h2 id="s-name"></h2>
@@ -200,35 +202,35 @@ body.storymode .foot,body.storymode #labels{opacity:0}
   <p id="s-text"></p>
   <div class="src" id="s-src"></div>
   <div class="acts">
-    <div class="nav"><span id="s-count"></span><button id="s-prev" aria-label="Vorherige Geschichte">←</button><button id="s-next" aria-label="Nächste Geschichte">→</button></div>
+    <div class="nav"><span id="s-count"></span><button id="s-prev" aria-label="Previous story" data-i18n-aria="a.prev">←</button><button id="s-next" aria-label="Next story" data-i18n-aria="a.next">→</button></div>
   </div>
   </div>
   </div>
 </section>
 
-<aside class="panel" id="p-data" aria-label="Daten">
-  <button class="close" data-close aria-label="Schließen">×</button>
-  <h2>Datensatz laden</h2>
-  <p>Die Seite zeigt automatisch die aktuell aufbereiteten Daten. Hier kannst du zusätzlich eine eigene Datei ansehen. Sie wird nur in deinem Browser gelesen, es wird nichts hochgeladen. Jeder Punkt steht für ein ziviles Todesopfer, so wie es die Quelle zählt. Namen enthalten diese Datensätze nicht.</p>
-  <label class="drop" id="drop">Datei hierher ziehen oder auswählen
-    <small>UCDP GED (CSV oder API-JSON) · ACLED-Export (CSV)</small>
+<aside class="panel" id="p-data" aria-label="Data" data-i18n-aria="a.data">
+  <button class="close" data-close aria-label="Close" data-i18n-aria="a.close">×</button>
+  <h2 data-i18n="data.h">Load dataset</h2>
+  <p data-i18n="data.p">The file is only read in your browser. Nothing is uploaded. Each dot stands for one civilian death as counted by the source. These datasets contain no names.</p>
+  <label class="drop" id="drop"><span data-i18n="data.drop">Drag a file here or choose one</span>
+    <small data-i18n="data.dropS">UCDP GED (CSV or API JSON) · ACLED export (CSV)</small>
     <input type="file" id="f-file" accept=".csv,.tsv,.txt,.json">
   </label>
-  <h4>Darstellung</h4>
-  <label class="opt"><input type="radio" name="mode" id="m-v" value="victim" checked> 1 Punkt = 1 ziviles Opfer</label>
-  <label class="opt"><input type="radio" name="mode" id="m-e" value="event"> 1 Punkt = 1 Ereignis</label>
+  <h4 data-i18n="data.disp">Display</h4>
+  <label class="opt"><input type="radio" name="mode" id="m-v" value="victim" checked> <span data-i18n="data.mV">1 dot = 1 civilian victim</span></label>
+  <label class="opt"><input type="radio" name="mode" id="m-e" value="event"> <span data-i18n="data.mE">1 dot = 1 event</span></label>
   <div class="row">
-    <label class="f">Von Jahr<input class="num" id="f-from" type="number" inputmode="numeric" placeholder="alle"></label>
-    <label class="f">Bis Jahr<input class="num" id="f-to" type="number" inputmode="numeric" placeholder="alle"></label>
+    <label class="f"><span data-i18n="data.from">From year</span><input class="num" id="f-from" type="number" inputmode="numeric" placeholder="all" data-i18n-ph="ph.all"></label>
+    <label class="f"><span data-i18n="data.to">To year</span><input class="num" id="f-to" type="number" inputmode="numeric" placeholder="all" data-i18n-ph="ph.all"></label>
   </div>
-  <div class="row"><label class="f">Höchstzahl Punkte<input class="num" id="f-cap" type="number" value="2000000" min="1000" step="100000"></label></div>
-  <div class="row"><button class="btn pri" id="go" disabled>Visualisieren</button><span class="muted" id="fname"></span></div>
+  <div class="row"><label class="f"><span data-i18n="data.cap">Maximum dots</span><input class="num" id="f-cap" type="number" value="2000000" min="1000" step="100000"></label></div>
+  <div class="row"><button class="btn pri" id="go" disabled data-i18n="data.go">Visualize</button><span class="muted" id="fname"></span></div>
   <div class="msg" id="msg"></div>
 
-  <h4>Testmodus</h4>
-  <p>Platzhalter ohne reale Daten, um die Darstellung mit vielen Punkten zu prüfen.</p>
-  <input type="range" id="t-n" min="10000" max="2000000" step="10000" value="250000" aria-label="Anzahl Platzhalter">
-  <div class="row"><button class="btn" id="t-go">Testmodus starten</button><span class="muted" id="t-v">250 000</span></div>
+  <h4 data-i18n="data.test">Test mode</h4>
+  <p data-i18n="data.testP">Placeholders without real data, to test the display with many dots.</p>
+  <input type="range" id="t-n" min="10000" max="2000000" step="10000" value="250000" aria-label="Number of placeholders" data-i18n-aria="a.nPh">
+  <div class="row"><button class="btn" id="t-go" data-i18n="data.testGo">Start test mode</button><span class="muted" id="t-v">250 000</span></div>
 
 </aside>
 
@@ -237,17 +239,19 @@ body.storymode .foot,body.storymode #labels{opacity:0}
 
 
 <aside class="panel" id="p-tools" aria-label="Tools">
-  <button class="close" data-close aria-label="Schließen">×</button>
+  <button class="close" data-close aria-label="Close" data-i18n-aria="a.close">×</button>
   <h2>Tools</h2>
-  <h4>Land</h4>
-  <p>Nur die Wolke eines Landes zeigen.</p>
-  <div class="row"><input class="num" id="t-land" list="t-lands" placeholder="Land suchen, z. B. Sudan" autocomplete="off" style="flex:1"><datalist id="t-lands"></datalist></div>
-  <div class="row"><button class="btn" id="t-all">Alle Länder</button><span class="muted" id="t-land-msg"></span></div>
-  <h4>Zeitraum</h4>
+  <h4 data-i18n="tools.country">Country</h4>
+  <p data-i18n="tools.countryP">Show only the cloud of one country.</p>
+  <div class="row"><input class="num" id="t-land" list="t-lands" placeholder="Search for a country, e.g. Sudan" data-i18n-ph="ph.country" autocomplete="off" style="flex:1"><datalist id="t-lands"></datalist></div>
+  <div class="row"><button class="btn" id="t-all" data-i18n="tools.all">All countries</button><span class="muted" id="t-land-msg"></span></div>
+  <h4 data-i18n="tools.period">Time period</h4>
   <div class="yr"><span id="t-yr">–</span></div>
-  <label class="f">Von<input type="range" id="t-y0" step="1"></label>
-  <label class="f">Bis<input type="range" id="t-y1" step="1"></label>
+  <label class="f"><span data-i18n="tools.from">From</span><input type="range" id="t-y0" step="1"></label>
+  <label class="f"><span data-i18n="tools.to">To</span><input type="range" id="t-y1" step="1"></label>
   <p class="muted" id="t-yr-note"></p>
+  <h4 data-i18n="tools.lang">Language</h4>
+  <div class="row lang" role="group" aria-label="Language" data-i18n-aria="tools.lang"><button class="btn" data-lang="en" aria-pressed="true">English</button><button class="btn" data-lang="de" aria-pressed="false">Deutsch</button></div>
 </aside>
 
 <style>
@@ -290,31 +294,31 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
 </style>
 <div id="smooth-wrapper"><div id="smooth-content">
   <div id="hero" aria-hidden="true"></div>
-  <section class="sec" id="gesichter" aria-label="Menschen">
-    <div class="intro"><h2 aria-label="Hinter jedem Punkt ein Mensch."><span class="kw">Hinter</span> <span class="kw">jedem</span> <span class="kw">Punkt</span><br><span class="kw dim">ein</span> <span class="kw dim">Mensch.</span></h2></div>
+  <section class="sec" id="gesichter" aria-label="People" data-i18n-aria="a.people">
+    <div class="intro"><h2 aria-label="Behind every dot, a person." data-i18n-aria="a.headline"><span class="kw" data-i18n="kw1">Behind</span> <span class="kw" data-i18n="kw2">every</span> <span class="kw" data-i18n="kw3">dot</span><br><span class="kw dim" data-i18n="kw4">a</span> <span class="kw dim" data-i18n="kw5">person.</span></h2></div>
     <div id="faces"></div>
   </section>
-  <section class="sec txt" id="projekt" aria-label="Das Projekt">
-    <h2 class="reveal">Das Projekt</h2>
+  <section class="sec txt" id="projekt" aria-label="The Project" data-i18n-aria="proj.h">
+    <h2 class="reveal" data-i18n="proj.h">The Project</h2>
     <div class="body reveal">
-      <p class="lead">In Memoriam zeigt jeden Menschen, der in einem bewaffneten Konflikt getötet wurde, ohne Teil der Kämpfe zu sein, als einen eigenen Lichtpunkt.</p>
-      <p>Die Arbeit ist bewusst unpolitisch. Sie ordnet nach Ländern, nicht nach Seiten. Alle Opfer haben dieselbe Form, dieselbe Größe, dasselbe Licht.</p>
-      <p>Die Form jeder Wolke folgt den Orten der Ereignisse, ihre Tiefe der Zeit. Wer beim selben Ereignis getötet wurde, steht beieinander. Weiße Ringe markieren Menschen, deren Geschichte dokumentiert ist.</p>
-      <p>Ein gemeinnütziges Projekt. Die Daten werden regelmäßig automatisch aktualisiert.</p>
+      <p class="lead" data-i18n="proj.p1">In Memoriam shows every person who was killed in an armed conflict without taking part in the fighting as a point of light of their own.</p>
+      <p data-i18n="proj.p2">The work is deliberately non-political. It is ordered by country, not by side. All victims have the same shape, the same size, the same light.</p>
+      <p data-i18n="proj.p3">The shape of each cloud follows the places of the events, its depth follows time. People killed in the same event stay together. White rings mark people whose story has been documented.</p>
+      <p data-i18n="proj.p4">A non-profit project. The data is updated automatically at regular intervals.</p>
     </div>
   </section>
-  <section class="sec txt" id="quellen" aria-label="Die Quellen">
-    <h2 class="reveal">Die Quellen</h2>
+  <section class="sec txt" id="quellen" aria-label="The Sources" data-i18n-aria="src.h">
+    <h2 class="reveal" data-i18n="src.h">The Sources</h2>
     <div class="body reveal">
-      <p class="lead">Die Zahlen stammen aus öffentlich zugänglichen Datensätzen. Gezählt werden zivile Todesopfer, so wie die jeweilige Quelle sie erfasst. Die tatsächlichen Zahlen liegen oft höher.</p>
-      <p id="src-now">Daten werden geladen …</p>
+      <p class="lead" data-i18n="src.lead">The figures come from publicly available datasets. They count civilian deaths as each source records them. The actual numbers are often higher.</p>
+      <p id="src-now">Loading data …</p>
       <ul class="list">
-        <li><b>UCDP Georeferenced Event Dataset</b>Uppsala Conflict Data Program, Universität Uppsala. Ereignisse organisierter Gewalt mit Ort, Datum und Zahl der zivilen Todesopfer. <a href="https://ucdp.uu.se/" target="_blank" rel="noopener">ucdp.uu.se</a></li>
-        <li><b>Memorial</b>Every Casualty Counts und das Casualty Recorders Network. Geschichten einzelner Menschen, Texte und Fotos. <a href="https://memorial.everycasualty.org/" target="_blank" rel="noopener">memorial.everycasualty.org</a></li>
-        <li><b>Erfassende Organisationen der Geschichten</b><span id="src-orgs"></span></li>
+        <li><b>UCDP Georeferenced Event Dataset</b><span data-i18n="src.ucdp">Uppsala Conflict Data Program, Uppsala University. Events of organised violence with place, date and number of civilian deaths.</span> <a href="https://ucdp.uu.se/" target="_blank" rel="noopener">ucdp.uu.se</a></li>
+        <li><b>Memorial</b><span data-i18n="src.mem">Every Casualty Counts and the Casualty Recorders Network. Stories of individual people, texts and photos.</span> <a href="https://memorial.everycasualty.org/" target="_blank" rel="noopener">memorial.everycasualty.org</a></li>
+        <li><b data-i18n="src.orgs">Organisations that recorded the stories</b><span id="src-orgs"></span></li>
       </ul>
-      <p class="cite">Sundberg, Ralph und Erik Melander (2013): Introducing the UCDP Georeferenced Event Dataset. Journal of Peace Research 50(4).</p>
-      <div class="row"><button class="btn" data-open="data">Eigenen Datensatz ansehen</button></div>
+      <p class="cite"><span data-i18n="src.cite">Sundberg, Ralph and Erik Melander</span> (2013): Introducing the UCDP Georeferenced Event Dataset. Journal of Peace Research 50(4).</p>
+      <div class="row"><button class="btn" data-open="data" data-i18n="src.own">View your own dataset</button></div>
     </div>
   </section>
 </div></div>
@@ -333,7 +337,36 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
 <script type="module">
 {
 const $=id=>document.getElementById(id);
-const nf=n=>Number(n).toLocaleString('de-AT');
+
+/* ---------- Sprache: Englisch als Standard, Deutsch wählbar (Tools) ---------- */
+const I18N={"a.canvas": {"en": "Three-dimensional clouds of points of light, one point per victim", "de": "Dreidimensionale Wolken aus Lichtpunkten, je ein Punkt pro Opfer"}, "nav.project": {"en": "Project", "de": "Projekt"}, "nav.sources": {"en": "Sources", "de": "Quellen"}, "tag.test": {"en": "Test mode · placeholders, no real data", "de": "Testmodus · Platzhalter, keine realen Daten"}, "side.one": {"en": "1 dot = 1 person", "de": "1 Punkt = 1 Mensch"}, "side.help": {"en": "Drag to rotate · Scroll to zoom · Click to keep selection", "de": "Ziehen zum Drehen · Scrollen zum Zoomen · Klick hält Auswahl"}, "side.hint": {"en": "Documented story, click to open", "de": "Dokumentierte Geschichte, zum Öffnen klicken"}, "a.closeSel": {"en": "Close selection", "de": "Auswahl schließen"}, "a.story": {"en": "Story", "de": "Geschichte"}, "a.closeStory": {"en": "Close story", "de": "Geschichte schließen"}, "a.prev": {"en": "Previous story", "de": "Vorherige Geschichte"}, "a.next": {"en": "Next story", "de": "Nächste Geschichte"}, "a.data": {"en": "Data", "de": "Daten"}, "a.close": {"en": "Close", "de": "Schließen"}, "ph.all": {"en": "all", "de": "alle"}, "a.nPh": {"en": "Number of placeholders", "de": "Anzahl Platzhalter"}, "data.h": {"en": "Load dataset", "de": "Datensatz laden"}, "data.p": {"en": "The file is only read in your browser. Nothing is uploaded. Each dot stands for one civilian death as counted by the source. These datasets contain no names.", "de": "Die Datei wird nur in deinem Browser gelesen. Es wird nichts hochgeladen. Jeder Punkt steht für ein ziviles Todesopfer, so wie es die Quelle zählt. Namen enthalten diese Datensätze nicht."}, "data.drop": {"en": "Drag a file here or choose one", "de": "Datei hierher ziehen oder auswählen"}, "data.dropS": {"en": "UCDP GED (CSV or API JSON) · ACLED export (CSV)", "de": "UCDP GED (CSV oder API-JSON) · ACLED-Export (CSV)"}, "data.disp": {"en": "Display", "de": "Darstellung"}, "data.mV": {"en": "1 dot = 1 civilian victim", "de": "1 Punkt = 1 ziviles Opfer"}, "data.mE": {"en": "1 dot = 1 event", "de": "1 Punkt = 1 Ereignis"}, "data.from": {"en": "From year", "de": "Von Jahr"}, "data.to": {"en": "To year", "de": "Bis Jahr"}, "data.cap": {"en": "Maximum dots", "de": "Höchstzahl Punkte"}, "data.go": {"en": "Visualize", "de": "Visualisieren"}, "data.test": {"en": "Test mode", "de": "Testmodus"}, "data.testP": {"en": "Placeholders without real data, to test the display with many dots.", "de": "Platzhalter ohne reale Daten, um die Darstellung mit vielen Punkten zu prüfen."}, "data.testGo": {"en": "Start test mode", "de": "Testmodus starten"}, "tools.country": {"en": "Country", "de": "Land"}, "tools.countryP": {"en": "Show only the cloud of one country.", "de": "Nur die Wolke eines Landes zeigen."}, "ph.country": {"en": "Search for a country, e.g. Sudan", "de": "Land suchen, z. B. Sudan"}, "tools.all": {"en": "All countries", "de": "Alle Länder"}, "tools.period": {"en": "Time period", "de": "Zeitraum"}, "tools.from": {"en": "From", "de": "Von"}, "tools.to": {"en": "To", "de": "Bis"}, "tools.lang": {"en": "Language", "de": "Sprache"}, "a.people": {"en": "People", "de": "Menschen"}, "a.headline": {"en": "Behind every dot, a person.", "de": "Hinter jedem Punkt ein Mensch."}, "kw1": {"en": "Behind", "de": "Hinter"}, "kw2": {"en": "every", "de": "jedem"}, "kw3": {"en": "dot", "de": "Punkt"}, "kw4": {"en": "a", "de": "ein"}, "kw5": {"en": "person.", "de": "Mensch."}, "proj.h": {"en": "The Project", "de": "Das Projekt"}, "proj.p1": {"en": "In Memoriam shows every person who was killed in an armed conflict without taking part in the fighting as a point of light of their own.", "de": "In Memoriam zeigt jeden Menschen, der in einem bewaffneten Konflikt getötet wurde, ohne Teil der Kämpfe zu sein, als einen eigenen Lichtpunkt."}, "proj.p2": {"en": "The work is deliberately non-political. It is ordered by country, not by side. All victims have the same shape, the same size, the same light.", "de": "Die Arbeit ist bewusst unpolitisch. Sie ordnet nach Ländern, nicht nach Seiten. Alle Opfer haben dieselbe Form, dieselbe Größe, dasselbe Licht."}, "proj.p3": {"en": "The shape of each cloud follows the places of the events, its depth follows time. People killed in the same event stay together. White rings mark people whose story has been documented.", "de": "Die Form jeder Wolke folgt den Orten der Ereignisse, ihre Tiefe der Zeit. Wer beim selben Ereignis getötet wurde, steht beieinander. Weiße Ringe markieren Menschen, deren Geschichte dokumentiert ist."}, "proj.p4": {"en": "A non-profit project. The data is updated automatically at regular intervals.", "de": "Ein gemeinnütziges Projekt. Die Daten werden regelmäßig automatisch aktualisiert."}, "src.h": {"en": "The Sources", "de": "Die Quellen"}, "src.lead": {"en": "The figures come from publicly available datasets. They count civilian deaths as each source records them. The actual numbers are often higher.", "de": "Die Zahlen stammen aus öffentlich zugänglichen Datensätzen. Gezählt werden zivile Todesopfer, so wie die jeweilige Quelle sie erfasst. Die tatsächlichen Zahlen liegen oft höher."}, "src.ucdp": {"en": "Uppsala Conflict Data Program, Uppsala University. Events of organised violence with place, date and number of civilian deaths.", "de": "Uppsala Conflict Data Program, Universität Uppsala. Ereignisse organisierter Gewalt mit Ort, Datum und Zahl der zivilen Todesopfer."}, "src.mem": {"en": "Every Casualty Counts and the Casualty Recorders Network. Stories of individual people, texts and photos.", "de": "Every Casualty Counts und das Casualty Recorders Network. Geschichten einzelner Menschen, Texte und Fotos."}, "src.orgs": {"en": "Organisations that recorded the stories", "de": "Erfassende Organisationen der Geschichten"}, "src.cite": {"en": "Sundberg, Ralph and Erik Melander", "de": "Sundberg, Ralph und Erik Melander"}, "src.own": {"en": "View your own dataset", "de": "Eigenen Datensatz ansehen"}, "start": {"en": "Starting renderer …", "de": "Renderer wird gestartet …"}, "loading": {"en": "Loading data …", "de": "Daten werden geladen …"}, "arranging": {"en": "Arranging dots …", "de": "Punkte werden angeordnet …"}, "noBrowser": {"en": "This browser cannot start the visualization.", "de": "Dieser Browser kann die Darstellung nicht starten."}, "needs": {"en": "Requires WebGPU or WebGL 2, for example in a current version of Chrome, Edge or Safari.", "de": "Benötigt WebGPU oder WebGL 2, zum Beispiel in einem aktuellen Chrome, Edge oder Safari."}, "reading": {"en": "Reading file …", "de": "Datei wird gelesen …"}, "readOf": {"en": "Read: {a} of {b} MB", "de": "Gelesen: {a} von {b} MB"}, "doneMsg": {"en": "{rows} rows read, {ev} events with civilian victims in {cl} clouds.", "de": "{rows} Zeilen gelesen, {ev} Ereignisse mit zivilen Opfern in {cl} Wolken."}, "cutMsg": {"en": " {n} older dots above the maximum were left out.", "de": " {n} ältere Punkte über der Höchstzahl ausgelassen."}, "nowTest": {"en": "Currently shown: test mode with placeholders, no real data.", "de": "Aktuell angezeigt: Testmodus mit Platzhaltern, keine realen Daten."}, "phIn": {"en": "Placeholders in {n} clouds", "de": "Platzhalter in {n} Wolken"}, "loadHint": {"en": "Load a dataset from UCDP or ACLED to show real entries.", "de": "Lade einen Datensatz von UCDP oder ACLED, um reale Einträge zu zeigen."}, "whatEv": {"en": "events with civilian victims", "de": "Ereignisse mit zivilen Opfern"}, "whatV": {"en": "civilian victims of armed conflicts", "de": "zivile Opfer bewaffneter Konflikte"}, "whatShort": {"en": "civilian victims", "de": "zivile Opfer"}, "events": {"en": "events", "de": "Ereignisse"}, "country1": {"en": "country", "de": "Land"}, "countryN": {"en": "countries", "de": "Länder"}, "asOf": {"en": "as of", "de": "Stand"}, "nowPre": {"en": "Currently shown: ", "de": "Aktuell angezeigt: "}, "yrNoteTest": {"en": "Test mode: placeholders with made-up data.", "de": "Testmodus: Platzhalter mit erfundenen Daten."}, "yrNote": {"en": "The prepared data ranges from {a} to {b}.", "de": "Die aufbereiteten Daten reichen von {a} bis {b}."}, "inPeriod": {"en": " in this period", "de": " im Zeitraum"}, "noCountry": {"en": "No country with this name", "de": "Kein Land mit diesem Namen"}, "photo": {"en": "Photo: ", "de": "Foto: "}, "years": {"en": "{n} years old", "de": "{n} Jahre"}, "dateUnknown": {"en": "Date unknown", "de": "Datum unbekannt"}, "placeUnknown": {"en": "Place unknown", "de": "Ort unbekannt"}, "phNo": {"en": "Placeholder no. ", "de": "Platzhalter Nr. "}, "noReal": {"en": "No real data", "de": "Keine realen Daten"}, "textPhoto": {"en": "Text and photo: ", "de": "Text und Foto: "}, "source": {"en": "Source: ", "de": "Quelle: "}};
+const DE2EN={"Albanien": "Albania", "Algerien": "Algeria", "Argentinien": "Argentina", "Armenien": "Armenia", "Australien": "Australia", "Österreich": "Austria", "Aserbaidschan": "Azerbaijan", "Bangladesch": "Bangladesh", "Belgien": "Belgium", "Bosnien und Herzegowina": "Bosnia and Herzegovina", "Brasilien": "Brazil", "Kambodscha": "Cambodia", "Kamerun": "Cameroon", "Kanada": "Canada", "Zentralafrikanische Republik": "Central African Republic", "Tschad": "Chad", "Kolumbien": "Colombia", "Komoren": "Comoros", "Republik Kongo": "Republic of the Congo", "Kroatien": "Croatia", "Zypern": "Cyprus", "DR Kongo": "DR Congo", "Dschibuti": "Djibouti", "Dominikanische Republik": "Dominican Republic", "Ägypten": "Egypt", "Äthiopien": "Ethiopia", "Frankreich": "France", "Georgien": "Georgia", "Deutschland": "Germany", "Indien": "India", "Indonesien": "Indonesia", "Irak": "Iraq", "Côte d’Ivoire": "Côte d’Ivoire", "Jamaika": "Jamaica", "Jordanien": "Jordan", "Kenia": "Kenya", "Eswatini": "Eswatini", "Kirgisistan": "Kyrgyzstan", "Libanon": "Lebanon", "Libyen": "Libya", "Madagaskar": "Madagascar", "Mauretanien": "Mauritania", "Mexiko": "Mexico", "Moldau": "Moldova", "Marokko": "Morocco", "Mosambik": "Mozambique", "Niederlande": "Netherlands", "Nordmazedonien": "North Macedonia", "Palästinensische Gebiete": "Palestinian Territories", "Papua-Neuguinea": "Papua New Guinea", "Philippinen": "Philippines", "Polen": "Poland", "Rumänien": "Romania", "Russland": "Russia", "Ruanda": "Rwanda", "Saudi-Arabien": "Saudi Arabia", "Serbien": "Serbia", "Salomonen": "Solomon Islands", "Südafrika": "South Africa", "Südsudan": "South Sudan", "Spanien": "Spain", "Schweden": "Sweden", "Syrien": "Syria", "Tadschikistan": "Tajikistan", "Tansania": "Tanzania", "Tunesien": "Tunisia", "Türkei": "Turkey", "Vereinigte Arabische Emirate": "United Arab Emirates", "Vereinigtes Königreich": "United Kingdom", "USA": "United States", "Usbekistan": "Uzbekistan", "Jemen": "Yemen", "Sambia": "Zambia", "Simbabwe": "Zimbabwe", "Palästina": "Palestine", "Unbekannt": "Unknown"};
+let LANG='en';try{const q=new URLSearchParams(location.search).get('lang');const st=localStorage.getItem('im-lang');LANG=(q==='de'||q==='en')?q:(st==='de'?'de':'en')}catch(e){}
+const t=(k,v)=>{let x=(I18N[k]||{})[LANG]??k;if(v)for(const n in v)x=x.split('{'+n+'}').join(v[n]);return x};
+const LOC=()=>LANG==='en'?'en-GB':'de-AT';
+// Ländernamen: die Daten führen deutsche Namen, auf Englisch wird übersetzt
+const cn=n=>{if(LANG!=='en'||!n)return n||'';const m=/^Platzhalter-Wolke (\d+)$/.exec(n);if(m)return'Placeholder cloud '+m[1];return DE2EN[n]||n};
+// Meldungen aus dem Worker (Datei laden) übersetzen
+const wt=x=>{if(LANG!=='en'||!x)return x;let m;
+  if((m=/^Wolke (\d+) von (\d+) wird geformt/.exec(x)))return'Shaping cloud '+m[1]+' of '+m[2]+' …';
+  if(/^Unbekanntes Format/.test(x))return'Unknown format. Expected the columns of UCDP GED (deaths_civilians) or ACLED (fatalities, event_type).';
+  if(/^Die JSON-Datei enthält keine/.test(x))return'The JSON file contains no entries.';
+  if(/^Die Datei ist leer/.test(x))return'The file is empty.';
+  if(/^Keine zivilen Opfer/.test(x))return'No civilian victims found in this file'+(/Zeitraum/.test(x)?' and this period':'')+'.';
+  return x};
+const sTxt=(s,f)=>LANG==='en'&&s[f+'_en']!=null?s[f+'_en']:(s[f]||'');
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>el.setAttribute('placeholder',t(el.dataset.i18nPh)));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
+}
+const langHooks=[];
+function setLang(l){if(l===LANG)return;LANG=l;try{localStorage.setItem('im-lang',l)}catch(e){}applyStatic();langHooks.forEach(f=>{try{f()}catch(e){console.warn(e)}})}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+applyStatic();
+const nf=n=>Number(n).toLocaleString(LOC());
 const ui={count:$('count'),what:$('what'),src:$('src'),tag:$('tag'),status:$('status'),bar:$('bar'),msg:$('msg'),card:$('card'),labels:$('labels')};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -346,7 +379,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 /* ---------- Worker ---------- */
 const worker=new Worker('src/worker.js');
 let file=null,busy=false;
-const mb=b=>(b/1048576).toFixed(1).replace('.',',');
+const mb=b=>{const x=(b/1048576).toFixed(1);return LANG==='en'?x:x.replace('.',',')};
 const setFile=f=>{file=f;$('fname').textContent=f?f.name+' · '+mb(f.size)+' MB':'';$('go').disabled=!f;ui.msg.textContent=''};
 $('f-file').addEventListener('change',e=>setFile(e.target.files[0]||null));
 const drop=$('drop');
@@ -354,18 +387,18 @@ addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)drop.classList.remove('over')});
 addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f){setFile(f);panels.data.classList.add('open')}});
 $('go').addEventListener('click',()=>{
-  if(!file||busy)return;busy=true;ui.msg.textContent='Datei wird gelesen …';
+  if(!file||busy)return;busy=true;ui.msg.textContent=t('reading');
   worker.postMessage({type:'file',file,mode:document.querySelector('input[name=mode]:checked').value,yFrom:+$('f-from').value||0,yTo:+$('f-to').value||0,cap:+$('f-cap').value||2000000});
 });
 $('t-n').addEventListener('input',e=>$('t-v').textContent=nf(e.target.value));
 $('t-go').addEventListener('click',()=>{if(busy)return;busy=true;ui.msg.textContent='';worker.postMessage({type:'test',n:+$('t-n').value})});
 worker.onmessage=e=>{
   const m=e.data;
-  if(m.type==='progress'){const p=m.total?m.loaded/m.total:0;ui.bar.style.width=(p*100).toFixed(1)+'%';ui.msg.textContent='Gelesen: '+mb(m.loaded)+' von '+mb(m.total)+' MB'}
-  else if(m.type==='phase'){ui.msg.textContent=m.text;if(!D)ui.what.textContent=m.text}
-  else if(m.type==='error'){busy=false;ui.bar.style.width='0';ui.msg.textContent=m.message}
+  if(m.type==='progress'){const p=m.total?m.loaded/m.total:0;ui.bar.style.width=(p*100).toFixed(1)+'%';ui.msg.textContent=t('readOf',{a:mb(m.loaded),b:mb(m.total)})}
+  else if(m.type==='phase'){ui.msg.textContent=wt(m.text);if(!D)ui.what.textContent=wt(m.text)}
+  else if(m.type==='error'){busy=false;ui.bar.style.width='0';ui.msg.textContent=wt(m.message)}
   else if(m.type==='done'){busy=false;ui.bar.style.width='100%';setTimeout(()=>ui.bar.style.width='0',500);
-    if(!m.test)ui.msg.textContent=nf(m.rows)+' Zeilen gelesen, '+nf(m.events)+' Ereignisse mit zivilen Opfern in '+nf(m.cl.names.length)+' Wolken.'+(m.cut?' '+nf(m.cut)+' ältere Punkte über der Höchstzahl ausgelassen.':'');
+    if(!m.test)ui.msg.textContent=t('doneMsg',{rows:nf(m.rows),ev:nf(m.events),cl:nf(m.cl.names.length)})+(m.cut?t('cutMsg',{n:nf(m.cut)}):'');
     show(m);if(!m.test)setTimeout(closeAll,900)}
 };
 
@@ -402,11 +435,11 @@ async function boot(){
     ui.status.textContent=renderer.backend.isWebGPUBackend?'WebGPU':'WebGL 2 (kein WebGPU verfügbar)';
     addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
     renderer.setAnimationLoop(frame);
-    ui.what.textContent='Daten werden geladen …';
+    ui.what.textContent=t('loading');
     try{show(await loadPrepared())}
-    catch(e){console.warn('Keine vorbereiteten Daten:',e.message);ui.what.textContent='Punkte werden angeordnet …';busy=true;worker.postMessage({type:'test',n:+$('t-n').value})}
+    catch(e){console.warn('Keine vorbereiteten Daten:',e.message);ui.what.textContent=t('arranging');busy=true;worker.postMessage({type:'test',n:+$('t-n').value})}
   }catch(err){
-    console.error(err);ui.what.textContent='Dieser Browser kann die Darstellung nicht starten.';ui.src.classList.add('err');ui.src.textContent='Benötigt WebGPU oder WebGL 2, zum Beispiel in einem aktuellen Chrome, Edge oder Safari.';
+    console.error(err);ui.what.textContent=t('noBrowser');ui.src.classList.add('err');ui.src.textContent=t('needs');
   }
 }
 
@@ -456,7 +489,7 @@ async function fetchBuf(url,onBytes){
 }
 async function loadPrepared(){
   // Vorberechnete Daten aus dem Build-Skript (data/…); fehlen sie, startet der Testmodus
-  let got=0;const tick=()=>{ui.what.textContent='Daten werden geladen … '+mb(got)+' MB'};
+  let got=0;const tick=()=>{ui.what.textContent=t('loading')+' '+mb(got)+' MB'};
   const m=JSON.parse(new TextDecoder().decode(await fetchBuf('data/meta.json',n=>{got=n;tick()})));
   const base=got;
   const[pb,tb,ib]=await Promise.all(['pos.bin','time.bin','idx.bin'].map(f=>fetchBuf('data/'+f,()=>{})));
@@ -490,15 +523,20 @@ function show(m){
   if(spin0===null&&!reduce){spin0=performance.now();controls.autoRotate=true}
   ui.tag.hidden=!m.test;
   countUp(m.total);
-  if(m.test){$('src-now').textContent='Aktuell angezeigt: Testmodus mit Platzhaltern, keine realen Daten.';ui.what.textContent='Platzhalter in '+m.cl.names.length+' Wolken';ui.src.textContent='Lade einen Datensatz von UCDP oder ACLED, um reale Einträge zu zeigen.'}
-  else{ui.what.textContent=m.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte';ui.src.textContent=m.label+' · '+(m.y0===m.y1?m.y0:m.y0+'–'+m.y1)+' · '+nf(m.events)+' Ereignisse · '+nf(m.cl.names.length)+' '+(m.cl.names.length===1?'Land':'Länder')+(m.updated?' · Stand '+new Date(m.updated).toLocaleDateString('de-AT'):'');$('src-now').textContent='Aktuell angezeigt: '+ui.src.textContent}
+  setSrcTexts(m);
+}
+// Quellenzeile und „Aktuell angezeigt“, abhängig von der Sprache
+function setSrcTexts(m){
+  if(!m)return;
+  if(m.test){$('src-now').textContent=t('nowTest');ui.what.textContent=t('phIn',{n:m.cl.names.length});ui.src.textContent=t('loadHint')}
+  else{ui.what.textContent=m.per?t('whatEv'):t('whatV');ui.src.textContent=m.label+' · '+(m.y0===m.y1?m.y0:m.y0+'–'+m.y1)+' · '+nf(m.events)+' '+t('events')+' · '+nf(m.cl.names.length)+' '+(m.cl.names.length===1?t('country1'):t('countryN'))+(m.updated?' · '+t('asOf')+' '+new Date(m.updated).toLocaleDateString(LOC()):'');$('src-now').textContent=t('nowPre')+ui.src.textContent}
 }
 function buildLabels(m){
   ui.labels.replaceChildren();labs=[];
   const n=m.cl.names.length;
   for(let c=0;c<n;c++){
     const el=document.createElement('div');el.className='lab';
-    const b=document.createElement('b');b.textContent=m.cl.names[c];
+    const b=document.createElement('b');b.textContent=cn(m.cl.names[c]);
     const s=document.createElement('span');s.textContent=nf(m.cl.counts[c]);
     el.append(b,s);ui.labels.append(el);labs.push({el,c,o:0});
   }
@@ -512,6 +550,13 @@ let dRange=null;
 function setPeriod(a,b){const el=$('per');if(!dRange){el.textContent='';return}
   const lo=a+'-01-01'>dRange[0]?a+'-01-01':dRange[0],hi=b+'-12-31'<dRange[1]?b+'-12-31':dRange[1];
   el.textContent=fmtDate(lo)+' – '+fmtDate(hi)}
+let yrSpan=[0,0];
+// Hinweis zum Zeitraum und Länderliste in der gewählten Sprache
+function setToolTexts(m){
+  $('t-yr-note').textContent=m.test?t('yrNoteTest'):t('yrNote',{a:yrSpan[0],b:yrSpan[1]});
+  const order=[...m.cl.names.keys()].sort((a,b)=>cn(m.cl.names[a]).localeCompare(cn(m.cl.names[b]),LANG));
+  $('t-lands').replaceChildren(...order.map(c=>{const o=document.createElement('option');o.value=cn(m.cl.names[c]);return o}));
+}
 function setupTools(m){
   solo=-1;U.solo.value=0;
   let y0=9999,y1=0;for(const y of m.yE)if(y>0){const f=Math.floor(y);if(f<y0)y0=f;if(f>y1)y1=f}
@@ -520,9 +565,7 @@ function setupTools(m){
   dRange=null;if(!m.test){let lo='9',hi='0';for(const d of (m.ev&&m.ev.dates)||m.dates||[]){if(!d||d.length<10)continue;if(d<lo)lo=d;if(d>hi)hi=d}
     dRange=hi>lo?[lo,hi]:[y0+'-01-01',y1+'-12-31']}
   setPeriod(y0,y1);
-  $('t-yr-note').textContent=m.test?'Testmodus: Platzhalter mit erfundenen Daten.':'Die aufbereiteten Daten reichen von '+y0+' bis '+y1+'.';
-  const order=[...m.cl.names.keys()].sort((a,b)=>m.cl.names[a].localeCompare(m.cl.names[b],'de'));
-  $('t-lands').replaceChildren(...order.map(c=>{const o=document.createElement('option');o.value=m.cl.names[c];return o}));
+  yrSpan=[y0,y1];setToolTexts(m);
   $('t-land').value='';$('t-land-msg').textContent='';
   applyFilter(false);
 }
@@ -540,7 +583,7 @@ function applyFilter(animate=true){
   const tot=solo>=0?cc[solo]:cc.reduce((x,y)=>x+y,0);
   const full=solo<0&&a===+$('t-y0').min&&b===+$('t-y1').max;
   if(animate)countUp(tot);else ui.count.textContent=nf(tot);
-  if(!D.test)ui.what.textContent=full?(D.per?'Ereignisse mit zivilen Opfern':'zivile Opfer bewaffneter Konflikte'):['zivile Opfer',solo>=0?D.cl.names[solo]:''].filter(Boolean).join(' · ');
+  if(!D.test)ui.what.textContent=full?(D.per?t('whatEv'):t('whatV')):[t('whatShort'),solo>=0?cn(D.cl.names[solo]):''].filter(Boolean).join(' · ');
   setPeriod(a,b);
 }
 function flyTo(p1,a1,dur=1500){fly={t:performance.now(),dur:reduce?1:dur,p0:camera.position.clone(),p1,a0:controls.target.clone(),a1};controls.enabled=false;controls.autoRotate=false}
@@ -548,11 +591,11 @@ function setSolo(c){
   solo=c;applyFilter();
   if(c>=0){const cen=new THREE.Vector3(D.cl.cen[c*3],D.cl.cen[c*3+1],D.cl.cen[c*3+2]),r=D.cl.rs[c];
     const dir=camera.position.clone().sub(controls.target).normalize();flyTo(cen.clone().addScaledVector(dir,r*2.6+14),cen);
-    $('t-land-msg').textContent=nf(D.clYr[c])+' im Zeitraum'}
+    $('t-land-msg').textContent=nf(D.clYr[c])+t('inPeriod')}
   else{const d=D.R*2.5+12;flyTo(new THREE.Vector3(d*.08,d*.16,d),new THREE.Vector3());$('t-land').value='';$('t-land-msg').textContent=''}
 }
-$('t-land').addEventListener('change',()=>{if(!D)return;const v=$('t-land').value.trim().toLowerCase();const c=D.cl.names.findIndex(n=>n.toLowerCase()===v);
-  if(c>=0)setSolo(c);else $('t-land-msg').textContent=v?'Kein Land mit diesem Namen':''});
+$('t-land').addEventListener('change',()=>{if(!D)return;const v=$('t-land').value.trim().toLowerCase();const c=D.cl.names.findIndex(n=>n.toLowerCase()===v||cn(n).toLowerCase()===v||(DE2EN[n]||'').toLowerCase()===v);
+  if(c>=0)setSolo(c);else $('t-land-msg').textContent=v?t('noCountry'):''});
 $('t-all').addEventListener('click',()=>{if(solo>=0)setSolo(-1)});
 for(const id of ['t-y0','t-y1'])$(id).addEventListener('input',()=>applyFilter(false));
 
@@ -568,13 +611,23 @@ function openStoryFromPage(k){
   const first=openS<0;openS=k;if(U.sOpen)U.sOpen.value=k;hoverStory=-1;pinned=-1;hovered=-1;ui.card.classList.remove('on','pin');
   fillStory(k);document.body.classList.add('storymode');$('sdim').classList.add('on');$('story').classList.add('on');
 }
+let FIGS=[];
+function setOrgs(){$('src-orgs').textContent=[...new Set(STORIES.map(s=>sTxt(s,'source')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,LANG)).join(' · ')}
+// Bildunterschrift: Name, Alter, Killed + Datum, darunter Ort
+function fillCap(cap,s){
+  cap.replaceChildren(s.name||'');
+  const line=(cls,txt)=>{const sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=txt;cap.append(sp);return sp};
+  if(s.age)line('ag',t('years',{n:s.age}));
+  if(s.date){const kd=line('kd',fmtDate(s.date)),k=document.createElement('i');k.textContent='Killed';kd.prepend(k)}
+  const where=[sTxt(s,'place'),cn(s.country)].filter(Boolean).join(', ');if(where)line('',where);
+}
 function buildFaces(){
   const box=$('faces');if(!box)return;box.replaceChildren();
   const ok=STORIES.map((s,k)=>s.photo?k:-1).filter(k=>k>=0);if(!ok.length)return;
   const pick=[];for(let i=0;i<10&&i<ok.length;i++)pick.push(ok[Math.round(i*(ok.length-1)/Math.max(1,Math.min(10,ok.length)-1))]);
   // Positionen: locker verteilt, Tiefe d bestimmt Größe, Helligkeit und Parallax
   const slots=[[8,48,1],[60,44,.82],[31,92,1.15],[74,108,.9],[7,142,.86],[45,152,1.1],[77,188,1],[22,208,.82],[56,236,.92],[11,262,1.05]];
-  const figs=[];
+  const figs=[];FIGS=figs;
   // nicht über den rechten Rand hinaus
   const place=(f,x,y)=>{const w=f.offsetWidth,W=innerWidth;f.style.left=Math.max(W*.03,Math.min(W*x/100,W*.97-w))+'px';
     // nie in die Überschrift hineinragen
@@ -586,21 +639,17 @@ function buildFaces(){
   pick.forEach((k,n)=>{const s=STORIES[k],[x,y,d]=slots[n%slots.length];
     const f=document.createElement('figure');f.className='fp';f.style.left=x+'vw';f.style.top=y+'vh';f.style.zIndex=Math.round(d*10);
     const fi=document.createElement('div');fi.className='fi';
-    const img=new Image();img.alt='Foto: '+s.name;img.referrerPolicy='no-referrer';img.src=s.photo;img.loading='lazy';
+    const img=new Image();img.alt=t('photo')+s.name;img.referrerPolicy='no-referrer';img.src=s.photo;img.loading='lazy';
     // Größe nach Fläche statt nach Höhe: Hoch- und Querformate wirken gleich präsent, nichts wird verzerrt
     const L=38*d,fit=()=>{const ar=(img.naturalWidth&&img.naturalHeight)?img.naturalWidth/img.naturalHeight:.8;
       img.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight;img.style.width=`min(${(L*Math.sqrt(ar)).toFixed(1)}vh,30vw)`;img.style.height='auto';
       requestAnimationFrame(()=>{place(f,x,y);if(window.ScrollTrigger)ScrollTrigger.refresh()})};
     img.style.width=(L*.9).toFixed(1)+'vh';img.addEventListener('load',fit,{once:true});img.addEventListener('error',()=>f.remove(),{once:true});if(img.complete&&img.naturalWidth)fit();
     const br=.68+.32*Math.min(1,(d-.8)/.35);img.style.filter=`brightness(${br.toFixed(2)})`;
-    const cap=document.createElement('figcaption');cap.textContent=s.name;
-    const line=(cls,txt)=>{const sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=txt;cap.append(sp);return sp};
-    if(s.age)line('ag',s.age+' Jahre');
-    if(s.date){const kd=line('kd',fmtDate(s.date)),k=document.createElement('i');k.textContent='Killed';kd.prepend(k)}
-    const where=[s.place,s.country].filter(Boolean).join(', ');if(where)line('',where);
+    const cap=document.createElement('figcaption');fillCap(cap,s);
     fi.append(img,cap);f.append(fi);box.append(f);
     f.addEventListener('click',()=>openStoryFromPage(k));
-    figs.push({f,fi,d,x,y});
+    figs.push({f,fi,d,x,y,cap,img,s});
   });
   if(!window.gsap)return;
   figs.forEach(({f,fi,d})=>{
@@ -665,16 +714,16 @@ function pickAt(nx,ny,px){
   for(let i=0,j=0;i<D.total;i++,j+=3){if(Tm[i]>lim||Y[i]<ya||Y[i]>=yb||(so&&(i<sa||i>=sb)))continue;const vx=P[j]-ox,vy=P[j+1]-oy,vz=P[j+2]-oz,t=vx*dx+vy*dy+vz*dz;if(t<=0||t>=bt)continue;const r=Math.max(SIZE*.5,t*k);if(vx*vx+vy*vy+vz*vz-t*t<r*r){bt=t;best=i}}
   return best;
 }
-const fmtDate=s=>{if(!s)return'Datum unbekannt';if(s.length===4)return s;const[y,mo,da]=s.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('de-AT',{day:'numeric',month:'long',year:'numeric'})};
+const fmtDate=s=>{if(!s)return t('dateUnknown');if(s.length===4)return s;const[y,mo,da]=s.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})};
 function clusterOf(i){const o=D.cl.off;let a=0,b=o.length-2;while(a<b){const c=(a+b+1)>>1;if(o[c]<=i)a=c;else b=c-1}return a}
 function setCard(name,date,land,place,killed,photo,age){
-  $('c-a').textContent=age?age+' Jahre':'';
-  const im=$('c-img');if(photo){if(im.getAttribute('src')!==photo)im.src=photo;im.alt=name?'Foto: '+name:'';im.hidden=false;ui.card.classList.add('ph')}else{im.hidden=true;im.removeAttribute('src');ui.card.classList.remove('ph')}
+  $('c-a').textContent=age?t('years',{n:age}):'';
+  const im=$('c-img');if(photo){if(im.getAttribute('src')!==photo)im.src=photo;im.alt=name?t('photo')+name:'';im.hidden=false;ui.card.classList.add('ph')}else{im.hidden=true;im.removeAttribute('src');ui.card.classList.remove('ph')}
   $('c-n').textContent=name||'';const h=$('c-h');h.textContent=date||'';if(killed&&date){const k=document.createElement('span');k.className='k';k.textContent='Killed';h.prepend(k)}$('c-c').textContent=land||'';$('c-p').textContent=place||''}
 function fillCard(i){
-  if(D.test){setCard('','Platzhalter Nr. '+nf(i+1),D.cl.names[clusterOf(i)],'Keine realen Daten');return}
+  if(D.test){setCard('',t('phNo')+nf(i+1),cn(D.cl.names[clusterOf(i)]),t('noReal'));return}
   const e=D.idx[i];
-  setCard('',fmtDate(D.dates[e]),D.cl.names[clusterOf(i)],D.pls[e]||'Ort unbekannt',true);
+  setCard('',fmtDate(D.dates[e]),cn(D.cl.names[clusterOf(i)]),D.pls[e]||t('placeUnknown'),true);
 }
 function placeCard(x,y){
   const c=ui.card,w=c.offsetWidth,h=c.offsetHeight;
@@ -704,7 +753,7 @@ function buildGlow(m){
 
 /* ---------- Geschichten ---------- */
 let spin0=null,STORIES=[],SP=null,storyMarks=null,storyMat=null,storyF=null,hoverStory=-1,openS=-1,fly=null,saved=null;
-fetch('stories/stories.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{STORIES=j?(Array.isArray(j)?j:(j.stories||[])):[];STORIES.forEach(s=>{if(s.photo){const i=new Image();i.referrerPolicy='no-referrer';i.src=s.photo}});buildFaces();$('src-orgs').textContent=[...new Set(STORIES.map(s=>s.source).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de')).join(' · ');if(D&&scene)placeStories()}).catch(()=>{});
+fetch('stories/stories.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{STORIES=j?(Array.isArray(j)?j:(j.stories||[])):[];STORIES.forEach(s=>{if(s.photo){const i=new Image();i.referrerPolicy='no-referrer';i.src=s.photo}});buildFaces();setOrgs();if(D&&scene)placeStories()}).catch(()=>{});
 function placeStories(){
   if(storyMarks){scene.remove(storyMarks);storyMat.dispose();storyMarks=null}
   SP=null;$('s-hint').hidden=true;
@@ -755,21 +804,31 @@ function storyAt(mx,my){
   return best;
 }
 function storyTip(k){
-  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',s.country,s.place,true,s.photo||'',s.age);ui.card.classList.add('on');
+  const s=STORIES[k];setCard(s.name,s.date?fmtDate(s.date):'',cn(s.country),sTxt(s,'place'),true,s.photo||'',s.age);ui.card.classList.add('on');
 }
 function fillStory(k){
   const s=STORIES[k];
   $('s-name').textContent=s.name||'';$('s-local').textContent=s.nameLocal||'';
   const kd=$('s-kd');kd.replaceChildren();if(s.date){const k=document.createElement('span');k.textContent='Killed';kd.append(k,fmtDate(s.date))}
-  $('s-ag').textContent=s.age?s.age+' Jahre':'';
-  $('s-meta').textContent=[s.place,s.country].filter(Boolean).join(', ');
-  $('s-text').textContent=s.text||'';$('s-count').textContent=(k+1)+' / '+STORIES.length;
+  $('s-ag').textContent=s.age?t('years',{n:s.age}):'';
+  $('s-meta').textContent=[sTxt(s,'place'),cn(s.country)].filter(Boolean).join(', ');
+  $('s-text').textContent=sTxt(s,'text');$('s-count').textContent=(k+1)+' / '+STORIES.length;
   // Quelle bleibt sichtbar und verlinkt auf die Originalgeschichte
-  const st=(s.photo?'Text und Foto: ':'Quelle: ')+[s.source,'Memorial, Every Casualty Counts'].filter(Boolean).join(' · '),src=$('s-src');
+  const st=(s.photo?t('textPhoto'):t('source'))+[sTxt(s,'source'),'Memorial, Every Casualty Counts'].filter(Boolean).join(' · '),src=$('s-src');
   if(/^https:\/\//.test(s.url||'')){const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=st;src.replaceChildren(a)}else src.textContent=st;
   const ph=$('s-ph');ph.replaceChildren();
-  if(s.photo){const img=new Image();img.alt='Foto: '+(s.name||'');img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=s.photo;ph.append(img)}
+  if(s.photo){const img=new Image();img.alt=t('photo')+(s.name||'');img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=s.photo;ph.append(img)}
 }
+langHooks.push(()=>{
+  $('t-v').textContent=nf($('t-n').value);
+  if(D){setSrcTexts(D);setToolTexts(D);labs.forEach(L=>{L.el.firstChild.textContent=cn(D.cl.names[L.c])});applyFilter(false);
+    if(solo>=0)$('t-land-msg').textContent=nf(D.clYr[solo])+t('inPeriod')}
+  else ui.what.textContent=t('start');
+  hideCard();
+  if(openS>=0)fillStory(openS);
+  setOrgs();
+  FIGS.forEach(o=>{if(o.cap){fillCap(o.cap,o.s);o.img.alt=t('photo')+o.s.name}});
+});
 function openStory(k,sdir=0){
   if(!SP||k<0)return;
   const first=openS<0;openS=k;U.sOpen.value=k;hoverStory=-1;U.sHover.value=-1;
