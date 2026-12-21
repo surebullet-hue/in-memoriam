@@ -614,8 +614,11 @@ for(const id of ['t-y0','t-y1'])$(id).addEventListener('input',()=>applyFilter(f
 /* ---------- Scrollen: Kamera zieht zurück, Abschnitte gleiten über die Wolke ---------- */
 let smoother=null,heroP=0,camZoom=1,pageCovered=false,storyFromPage=false;
 // Mausrad: erst zoomen; ist die Übersicht erreicht (oder die Seite schon gescrollt), scrollt die Seite
-addEventListener('wheel',e=>{if(!controls)return;const dist=camera.position.distanceTo(controls.target);
-  const page=scrollY>1||(e.deltaY>0&&dist>=controls.maxDistance*.985);controls.enableZoom=!page&&openS<0},{capture:true,passive:true});
+let pageWheelT=0;
+addEventListener('wheel',e=>{if(!controls)return;const dist=camera.position.distanceTo(controls.target),now=performance.now();
+  // solange die Seite scrollt und kurz danach (Schwung) zoomt das Mausrad die Kamera nicht
+  const page=scrollY>1||(e.deltaY>0&&dist>=controls.maxDistance*.985)||now-pageWheelT<450;
+  if(page)pageWheelT=now;controls.enableZoom=!page&&openS<0},{capture:true,passive:true});
 function openStoryFromPage(k){
   if(k<0||!STORIES[k])return;
   storyFromPage=true;if(smoother)smoother.paused(true);
@@ -859,6 +862,8 @@ langHooks.push(()=>{
 });
 function openStory(k,sdir=0){
   if(!SP||k<0)return;
+  // aus der Foto-Section geöffnet: nur den Inhalt wechseln, die Kamera hinter der Seite nicht bewegen
+  if(storyFromPage){openS=k;if(U.sOpen)U.sOpen.value=k;if(sdir)slideStory(k,sdir);else fillStory(k);return}
   const first=openS<0;openS=k;U.sOpen.value=k;hoverStory=-1;U.sHover.value=-1;
   pinned=-1;hovered=-1;ui.card.classList.remove('on','pin');cv.classList.remove('hit');
   if(first)saved={p:camera.position.clone(),t:controls.target.clone()};
