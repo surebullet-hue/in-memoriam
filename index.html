@@ -305,7 +305,7 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
 #quellen{padding-bottom:30vh}
 .sec.sep{display:flex;justify-content:center;padding:0 8vw}
 .sec.sep svg{display:block;width:min(1000px,84vw);height:auto;overflow:visible}
-.sec.sep path{fill:rgba(255,255,255,.2)}
+.sec.sep path{fill:url(#sepg)}
 .sec.sep+#quellen{padding-top:18vh}
 #projekt{padding-bottom:18vh}
 /* keine Spalten zwischen den Abschnitten, durch die die Wolke durchscheint */
@@ -327,7 +327,7 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
       <p data-i18n="proj.p4">A non-profit project. The data is updated automatically at regular intervals.</p>
     </div>
   </section>
-  <div class="sec sep" aria-hidden="true"><svg class="reveal" viewBox="0 0 1000 60"><path d="M0 58A3693 3693 0 0 1 1000 58A5012.5 5012.5 0 0 0 0 58Z"/></svg></div>
+  <div class="sec sep" aria-hidden="true"><svg class="reveal" viewBox="0 0 1000 60"><defs><linearGradient id="sepg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M0 58A2740.4 2740.4 0 0 1 1000 58A3588.9 3588.9 0 0 0 0 58Z"/></svg></div>
   <section class="sec txt" id="quellen" aria-label="The Sources" data-i18n-aria="src.h">
     <h2 class="reveal" data-i18n="src.h">The Sources</h2>
     <div class="body reveal">
