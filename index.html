@@ -303,6 +303,14 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
 .sec.txt .body p.cite{margin-top:24px;font-size:13px;line-height:1.5;color:var(--w3)}
 .sec .reveal{opacity:0;transform:translateY(50px)}
 #quellen{padding-bottom:30vh}
+.sec.sep{display:flex;justify-content:center;padding:0 8vw}
+.sec.sep svg{display:block;width:min(1000px,84vw);height:auto;overflow:visible}
+.sec.sep path{fill:rgba(255,255,255,.2)}
+.sec.sep+#quellen{padding-top:18vh}
+#projekt{padding-bottom:18vh}
+/* keine Spalten zwischen den Abschnitten, durch die die Wolke durchscheint */
+.sec+.sec{margin-top:-2px}
+.sec{box-shadow:0 2px 0 0 var(--bg)}
 </style>
 <div id="smooth-wrapper"><div id="smooth-content">
   <div id="hero" aria-hidden="true"></div>
@@ -319,6 +327,7 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
       <p data-i18n="proj.p4">A non-profit project. The data is updated automatically at regular intervals.</p>
     </div>
   </section>
+  <div class="sec sep" aria-hidden="true"><svg class="reveal" viewBox="0 0 1000 60"><path d="M0 58A3693 3693 0 0 1 1000 58A5012.5 5012.5 0 0 0 0 58Z"/></svg></div>
   <section class="sec txt" id="quellen" aria-label="The Sources" data-i18n-aria="src.h">
     <h2 class="reveal" data-i18n="src.h">The Sources</h2>
     <div class="body reveal">
@@ -684,7 +693,7 @@ function setupScroll(){
     document.documentElement.style.setProperty('--hf',Math.max(0,1-heroP*3).toFixed(3));
     if(U.glow)U.glow.value=1-heroP*.6;
   }});
-  ScrollTrigger.create({trigger:'#gesichter',start:'top top',end:'max',onToggle:st=>{pageCovered=st.isActive}});
+  ScrollTrigger.create({trigger:'#gesichter',start:'top top',end:'max',onToggle:st=>{pageCovered=st.isActive;$('gl').style.visibility=$('labels').style.visibility=st.isActive?'hidden':''}});
   // Kinetic Type: die Überschrift erscheint Wort für Wort mit dem Scrollen
   if(!reduce)G.fromTo('#gesichter .kw',{opacity:0,y:46,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',ease:'power3.out',stagger:.35,duration:1,
     scrollTrigger:{trigger:'#gesichter .intro',start:'top 88%',end:'top 38%',scrub:.8}});
