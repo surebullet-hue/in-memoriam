@@ -35,7 +35,7 @@ a{color:var(--w)}
 <style>
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #gl.drag{cursor:grabbing}#gl.hit{cursor:pointer}
-.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 60% at 50% 50%,transparent 12%,rgba(5,5,5,.45) 38%,rgba(5,5,5,.82) 62%,rgba(5,5,5,.97) 82%,#050505 100%)}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 72% 70% at 50% 50%,transparent 20%,rgba(5,5,5,.28) 44%,rgba(5,5,5,.6) 68%,rgba(5,5,5,.86) 88%,#050505 100%)}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lab{position:absolute;left:0;top:0;will-change:opacity,transform;text-align:center;font-size:14px;line-height:1.35;letter-spacing:.01em;color:var(--w2);text-shadow:0 0 12px rgba(0,0,0,.9);white-space:nowrap;opacity:0}
 .lab b{display:block;font-size:17px;font-weight:500;color:var(--w)}
@@ -416,14 +416,14 @@ function makeMaterial(posAttr,tAttr,yAttr){
   const pos=instancedBufferAttribute(posAttr),tt=instancedBufferAttribute(tAttr),yr=instancedBufferAttribute(yAttr);
   const appear=U.reveal.mul(1.15).sub(tt).div(.15).clamp(0,1);
   const isH=instanceIndex.toFloat().equal(U.hover);
-  // Hover: die Wolke des Landes bleibt hell, alle anderen treten zurück
-  const iF=instanceIndex.toFloat(),inCl=iF.greaterThanEqual(U.clA).and(iF.lessThan(U.clB));
-  const clK=inCl.select(float(1),float(1).sub(U.clDim.mul(.9)));
+  const iF=instanceIndex.toFloat();
   // Tools: nur ein Land und/oder ein Zeitraum (ausgeblendete Punkte haben Größe 0)
   const inSo=iF.greaterThanEqual(U.soA).and(iF.lessThan(U.soB)),inYr=yr.greaterThanEqual(U.yA).and(yr.lessThan(U.yB));
   const keep=inYr.and(U.solo.lessThan(.5).or(inSo)).select(float(1),float(0));
   const dist=cameraViewMatrix.mul(vec4(pos,1)).xyz.length();
   const fade=float(1).sub(smoothstep(U.near,U.far,dist));
+  // Tiefenabdunklung: hinten dunkler, aber nicht ganz weg
+  const fadeK=fade.pow(2.2);
   const r=uv().mul(2).sub(1).length();
   const disc=new THREE.SpriteNodeMaterial();
   disc.transparent=false;disc.depthWrite=true;disc.alphaTest=.5;
@@ -434,7 +434,7 @@ function makeMaterial(posAttr,tAttr,yAttr){
   const maxS=dist.mul(U.pxw).mul(U.maxPx);
   disc.scaleNode=float(SIZE).min(maxS).max(minS).mul(appear).mul(keep).mul(isH.select(U.hScale,float(1)));
   disc.colorNode=Fn(()=>{
-    const k=isH.select(float(1),mix(float(.012),float(1),fade.mul(fade).mul(fade)).mul(float(1).sub(U.dim.mul(.75))).mul(U.bright).mul(clK));
+    const k=isH.select(float(1),mix(float(.035),float(1),fadeK).mul(float(1).sub(U.dim.mul(.75))).mul(U.bright));
     return vec4(vec3(k),1);
   })();
   disc.opacityNode=float(1).sub(smoothstep(.95,1,r));
@@ -443,7 +443,7 @@ function makeMaterial(posAttr,tAttr,yAttr){
   halo.positionNode=pos;
   halo.scaleNode=float(SIZE*1.9).min(maxS.mul(1.9)).max(minS.mul(1.9)).mul(appear).mul(keep).mul(isH.select(U.hScale,float(1)));
   halo.colorNode=vec3(1,1,1);
-  halo.opacityNode=float(1).sub(smoothstep(.5,1,r)).pow(2).mul(isH.select(float(.35),fade.mul(fade).mul(fade).mul(.06).mul(float(1).sub(U.dim.mul(.75))).mul(clK)));
+  halo.opacityNode=float(1).sub(smoothstep(.5,1,r)).pow(2).mul(isH.select(float(.35),fadeK.mul(.06).mul(float(1).sub(U.dim.mul(.75)))));
   return[disc,halo];
 }
 
@@ -837,7 +837,7 @@ function frame(){
     if(hs!==hoverStory){hoverStory=hs;U.sHover.value=hs;if(hs>=0&&openS<0){storyTip(hs);hovered=-1}else if(openS<0&&pinned<0)ui.card.classList.remove('on')}
     if(hs>=0){cv.classList.add('hit');if(openS<0)placeCard(mouse.x,mouse.y)}}
   let cd=0;
-  if(D){cd=camera.position.length();U.near.value=Math.max(0,cd-D.R*.85);U.far.value=cd+D.R*.2}
+  if(D){cd=camera.position.length();U.near.value=Math.max(0,cd-D.R*.85);U.far.value=cd+D.R*.35}
   pf++;
   const every=!D?1:D.total>900000?3:D.total>400000?2:1;
   if(mouse&&D&&hoverStory<0&&openS<0&&!fly&&(moved||pf%every===0)){moved=false;const h=pick();
@@ -849,9 +849,6 @@ function frame(){
   }else if(!mouse&&hovered>=0){hovered=-1;if(pinned<0)hideCard()}
   const sel=openS>=0?SP[openS]:(pinned>=0?pinned:hovered);
   U.hover.value=sel;U.dim.value+=((pinned>=0||openS>=0?1:0)-U.dim.value)*.08;
-  if(D&&U.clDim){const hp=openS>=0?-1:(pinned>=0?pinned:(hovered>=0?hovered:(hoverStory>=0&&SP?SP[hoverStory]:-1)));
-    if(hp>=0){const c=clusterOf(hp),o=D.cl.off;U.clA.value=o[c];U.clB.value=o[c+1]}
-    U.clDim.value+=((hp>=0?1:0)-U.clDim.value)*(hp>=0?.12:.06)}
   if(D&&SP&&storyF){
     v3??=new THREE.Vector3();const near=U.near.value,far=U.far.value,rad=Math.min(innerWidth,innerHeight)*.5,A=storyF.array;
     for(let k=0;k<SP.length;k++){const i=SP[k];v3.set(D.P[i*3],D.P[i*3+1],D.P[i*3+2]);
