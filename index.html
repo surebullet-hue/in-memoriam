@@ -305,10 +305,10 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
 .sec .reveal{opacity:0;transform:translateY(50px)}
 #quellen{padding-bottom:18vh}
 /* Zahl der getöteten Kinder 2020–2025 */
-#kinder{position:relative;overflow-x:clip;display:flex;align-items:center;justify-content:center;padding:18vh 8vw 22vh;text-align:center}
+#kinder{position:relative;display:flex;align-items:center;justify-content:center;padding:18vh 8vw 22vh;text-align:center}
 #kinder .kbox{position:relative;max-width:900px}
 #kinder .kpics{position:relative;z-index:0;display:flex;justify-content:center;margin:0 auto -9vh}
-#kinder .kpics figure{margin:0;width:min(36vw,520px);opacity:0;will-change:transform;transform-origin:50% 0;-webkit-mask-image:linear-gradient(to bottom,#000 50%,transparent 96%);mask-image:linear-gradient(to bottom,#000 50%,transparent 96%)}
+#kinder .kpics figure{margin:0;width:min(30vw,420px);opacity:0;will-change:transform;-webkit-mask-image:linear-gradient(to bottom,#000 50%,transparent 96%);mask-image:linear-gradient(to bottom,#000 50%,transparent 96%)}
 #kinder .kpics img{display:block;width:100%;height:auto;filter:brightness(.7) saturate(.9);border-radius:2px}
 #kinder .knum{position:relative;z-index:1;margin:0;font-weight:600;font-size:clamp(96px,15vw,240px);line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 #kinder .klead{position:relative;z-index:1;margin:22px auto 0;font-size:clamp(22px,2.2vw,30px);line-height:1.35;color:var(--w2);font-weight:600}
@@ -341,7 +341,7 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
     <div class="kbox">
       <div class="kpics" id="kpics"></div>
       <div class="knum" id="knum">24,417</div>
-      <p class="klead" data-i18n="kids.lead">children killed between 2020 – 2025</p>
+      <p class="klead reveal" data-i18n="kids.lead">children killed between 2020 – 2025</p>
     </div>
   </section>
   <div class="sec sep" aria-hidden="true"><svg class="reveal" viewBox="0 0 1000 60"><path d="M0 58A2740.4 2740.4 0 0 1 1000 58A3145 3145 0 0 0 0 58Z"/></svg></div>
@@ -755,23 +755,14 @@ function setupScroll(){
   ScrollTrigger.create({trigger:'#gesichter',start:'top top',end:'max',onToggle:st=>{pageCovered=st.isActive;$('gl').style.visibility=$('labels').style.visibility=st.isActive?'hidden':''}});
   // Kinetic Type: die Überschrift erscheint Wort für Wort mit dem Scrollen
   buildKids();
-  {const el=$('knum'),lead=document.querySelector('#kinder .klead'),fig=document.querySelector('#kpics figure'),o={v:0};let counted=false;
-   // Zahl zählt hoch, Unterzeile folgt
-   const count=()=>{if(counted)return;counted=true;
-     G.to(o,{v:KIDS_KILLED,duration:2.8,ease:'power3.out',onUpdate:()=>{el.textContent=nf(Math.round(o.v))},onComplete:()=>{el.dataset.done=1}});
-     G.fromTo(el,{opacity:0,y:40,filter:'blur(10px)'},{opacity:1,y:0,filter:'blur(0px)',duration:1.4,ease:'expo.out'});
-     if(lead)G.fromTo(lead,{opacity:0,y:30},{opacity:1,y:0,duration:1.4,delay:.35,ease:'expo.out'})};
-   if(reduce){el.dataset.done=1;el.textContent=nf(KIDS_KILLED);if(fig)G.set(fig,{opacity:1})}
-   else{el.textContent=nf(0);G.set(el,{opacity:0});if(lead)G.set(lead,{opacity:0});
-     if(fig){
-       // Foto füllt erst die ganze Breite, dann schrumpft es beim Scrollen auf seine Größe (Abschnitt bleibt dabei stehen)
-       G.set(fig,{opacity:1});
-       const S=()=>document.documentElement.clientWidth/Math.max(1,fig.offsetWidth);
-       G.timeline({scrollTrigger:{trigger:fig,start:'top 10%',end:'+=120%',pin:'#kinder',scrub:1.1,anticipatePin:1,invalidateOnRefresh:true,
-           onUpdate:st=>{if(st.progress>.7)count()},onLeave:count}})
-        .fromTo(fig,{scale:S},{scale:1,ease:'power3.inOut',duration:1});
-     }else ScrollTrigger.create({trigger:'#kinder',start:'top 62%',once:true,onEnter:count});
-   }}
+  {const el=$('knum'),o={v:0};
+   if(reduce){el.dataset.done=1;el.textContent=nf(KIDS_KILLED)}
+   else{el.textContent=nf(0);G.to(o,{v:KIDS_KILLED,duration:2.8,ease:'power3.out',onUpdate:()=>{el.textContent=nf(Math.round(o.v))},onComplete:()=>{el.dataset.done=1},
+     scrollTrigger:{trigger:'#kinder',start:'top 62%',once:true}});
+     G.fromTo(el,{opacity:0,y:40,filter:'blur(10px)'},{opacity:1,y:0,filter:'blur(0px)',duration:1.4,ease:'expo.out',scrollTrigger:{trigger:'#kinder',start:'top 62%',once:true}})}
+   document.querySelectorAll('#kpics figure').forEach((f,i)=>{const P=90;
+     G.to(f,{opacity:1,duration:1.6,delay:.25+i*.25,ease:'power2.out',scrollTrigger:{trigger:'#kinder',start:'top 70%',once:true}});
+     if(!reduce)G.fromTo(f,{y:P/2},{y:-P/2,ease:'none',scrollTrigger:{trigger:'#kinder',start:'top bottom',end:'bottom top',scrub:1.2}})});}
   if(!reduce)G.fromTo('#helfen .kw',{opacity:0,y:46,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',ease:'power3.out',stagger:.35,duration:1,
     scrollTrigger:{trigger:'#helfen .intro',start:'top 88%',end:'top 45%',scrub:.8}});
   if(!reduce)G.fromTo('#gesichter .kw',{opacity:0,y:46,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',ease:'power3.out',stagger:.35,duration:1,
