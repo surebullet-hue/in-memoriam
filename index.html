@@ -345,7 +345,9 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
 }
 @media (max-width:900px){
   .sec.txt{grid-template-columns:minmax(0,1fr);gap:36px}
-  .sec.txt h2{font-size:clamp(52px,12vw,104px)}
+  .sec.txt{--h2s:clamp(52px,12vw,104px)}
+  .sec.txt h2{font-size:var(--h2s)}
+  html[lang="de"] .sec.txt .body{padding-left:calc(var(--h2s)*.08 - 1px)}
   .sec.txt .body{padding-top:0;max-width:640px}
   .count{font-size:52px}
   .what{font-size:18px}
@@ -394,8 +396,13 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
   .story p{font-size:16px}
   .sclose{position:fixed;top:14px;right:14px;width:42px;height:42px;font-size:22px;background:rgba(5,5,5,.6);z-index:2}
   /* Scroll-Abschnitte */
-  #gesichter{height:330vh}
-  #gesichter .intro{top:13vh;max-width:88vw}
+  #gesichter{height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:78px 0 36px}
+  #gesichter .intro{position:relative;top:auto;max-width:88vw}
+  #faces{display:flex;align-items:flex-start;gap:22px;padding:0 6vw;margin-top:30px;will-change:transform}
+  #faces .fp{position:relative;left:auto!important;top:auto!important;z-index:auto!important;flex:0 0 auto}
+  #faces .fp .fi{opacity:1;transform:none;display:flex;flex-direction:column}
+  #faces .fp img{height:min(44vh,400px)!important;width:auto!important;max-width:78vw;object-fit:cover}
+  #faces .fp figcaption{width:0;min-width:100%}
   #gesichter .intro h2,#helfen .intro h2{font-size:clamp(30px,9vw,44px);line-height:1.06}
   #gesichter .intro p{margin-top:14px;font-size:15px}
   .fp figcaption{margin-top:8px;font-size:14px}
@@ -412,7 +419,7 @@ body.scrolled header{background:linear-gradient(to bottom,rgba(5,5,5,.92) 40%,rg
   #kinder .knum{font-size:clamp(64px,21vw,120px)}
   #kinder .klead{margin-top:14px;font-size:17px}
   .sec.txt{padding:14vh 6vw 12vh;gap:28px}
-  .sec.txt h2{font-size:clamp(44px,13vw,72px)}
+  .sec.txt{--h2s:clamp(44px,13vw,72px)}
   .sec.txt .body p{font-size:16px}
   .sec.txt .body p.lead{font-size:19px}
   .sec.txt .list li{font-size:15px;overflow-wrap:anywhere}
@@ -810,7 +817,7 @@ function buildFaces(){
     :[[8,48,1],[60,44,.82],[31,92,1.15],[74,108,.9],[7,142,.86],[45,152,1.1],[77,188,1],[22,208,.82],[56,236,.92],[11,262,1.05]];
   const figs=[];FIGS=figs;
   // nicht über den rechten Rand hinaus
-  const place=(f,x,y)=>{const w=f.offsetWidth,W=innerWidth;f.style.left=Math.max(W*.03,Math.min(W*x/100,W*.97-w))+'px';
+  const place=(f,x,y)=>{if(MOB)return;const w=f.offsetWidth,W=innerWidth;f.style.left=Math.max(W*.03,Math.min(W*x/100,W*.97-w))+'px';
     // nie in die Überschrift hineinragen
     // Fotos hängen an der Überschrift: das oberste ca. 30 px näher als bei der einzeiligen Fassung
     const it=document.querySelector('#gesichter .intro');if(!it){f.style.top=y+'vh';return}
@@ -820,7 +827,7 @@ function buildFaces(){
   pick.forEach((k,n)=>{const s=STORIES[k],[x,y,d]=slots[n%slots.length];
     const f=document.createElement('figure');f.className='fp';f.style.left=x+'vw';f.style.top=y+'vh';f.style.zIndex=Math.round(d*10);
     const fi=document.createElement('div');fi.className='fi';
-    const img=new Image();img.alt=t('photo')+s.name;img.referrerPolicy='no-referrer';img.src=s.photo;img.loading='lazy';
+    const img=new Image();img.alt=t('photo')+s.name;img.referrerPolicy='no-referrer';img.src=s.photo;img.loading=MOB?'eager':'lazy';
     // Größe nach Fläche statt nach Höhe: Hoch- und Querformate wirken gleich präsent, nichts wird verzerrt
     const L=38*d,fit=()=>{const ar=(img.naturalWidth&&img.naturalHeight)?img.naturalWidth/img.naturalHeight:.8;
       img.style.aspectRatio=img.naturalWidth+' / '+img.naturalHeight;img.style.width=`min(${(L*Math.sqrt(ar)).toFixed(1)}vh,${CAPW}vw)`;img.style.height='auto';
@@ -833,6 +840,11 @@ function buildFaces(){
     figs.push({f,fi,d,x,y,cap,img,s});
   });
   if(!window.gsap)return;
+  if(MOB){
+    const dist=()=>{const l=box.lastElementChild;return l?Math.max(0,l.offsetLeft+l.offsetWidth+innerWidth*.06-innerWidth):0};
+    gsap.to(box,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'#gesichter',start:'top top',end:()=>'+='+dist(),pin:true,scrub:.6,invalidateOnRefresh:true,refreshPriority:1}});
+    ScrollTrigger.sort();ScrollTrigger.refresh();return;
+  }
   figs.forEach(({f,fi,d})=>{
     const P=140+(d-.6)*700;
     gsap.fromTo(f,{y:P/2},{y:-P/2,ease:'none',scrollTrigger:{trigger:'#gesichter',start:'top bottom',end:'bottom top',scrub:1.2}});
